@@ -150,12 +150,12 @@ export function TopBar({
           className="group flex shrink-0 items-center gap-3 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-forest)]"
         >
           <span className="relative inline-flex flex-col items-start -rotate-[1.2deg] transition-transform duration-150 group-hover:rotate-0">
-            <span className="font-brand-sketch relative z-10 flex items-center text-[22px] font-bold leading-[0.86] tracking-[-0.01em] text-[#22211e] dark:text-[#f4ebd6] sm:text-[31px]">
+            <span className="font-brand-sketch relative z-10 flex items-center text-[22px] font-bold leading-[0.86] tracking-[-0.02em] text-[#F5F5F5] sm:text-[28px]">
               {t.brand}
               <svg
                 viewBox="0 0 18 16"
                 aria-hidden="true"
-                className="ms-1 -mt-3 h-3.5 w-3.5 text-[#c88a2e] dark:text-[#e3b971]"
+                className="ms-1 -mt-3 h-3.5 w-3.5 text-[#FF8340]"
               >
                 <path
                   d="M4 11 C5 7, 6.5 4, 8 2"
@@ -176,7 +176,7 @@ export function TopBar({
             <svg
               viewBox="0 0 150 10"
               aria-hidden="true"
-              className="mt-0.5 h-2 w-full text-[#c88a2e] dark:text-[#d8b272]"
+              className="mt-0.5 h-2 w-full text-[#FF8340]"
               preserveAspectRatio="none"
             >
               <path
@@ -327,9 +327,9 @@ export function TopBar({
             className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--color-paper-edge)] bg-[var(--color-paper-warm)] px-2.5 py-2 text-xs font-semibold text-[var(--color-forest)] transition-colors hover:border-[var(--color-amber)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-amber)] sm:px-3"
           >
             {isDark ? (
-              <Sun className="h-3.5 w-3.5 text-[#f1c77a]" aria-hidden="true" />
+              <Sun className="h-3.5 w-3.5 text-[#FF8340]" aria-hidden="true" />
             ) : (
-              <Moon className="h-3.5 w-3.5 text-[var(--color-ink)]" aria-hidden="true" />
+              <Moon className="h-3.5 w-3.5 text-[#FF8340]" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
               {isDark ? t.nav.dayLabel : t.nav.nightLabel}
@@ -340,7 +340,7 @@ export function TopBar({
             type="button"
             onClick={onToggleLanguage}
             aria-label={t.nav.languageToggleAria}
-            className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-[var(--color-forest)] px-2.5 py-2 text-xs font-semibold text-[var(--color-paper)] transition-colors hover:bg-[var(--color-forest-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-forest)] sm:px-3.5"
+            className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-[#FF8340] px-2.5 py-2 text-xs font-bold text-[#171717] transition-colors hover:bg-[#FF985E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8340] sm:px-3.5"
           >
             {t.nav.languageToggle}
           </button>

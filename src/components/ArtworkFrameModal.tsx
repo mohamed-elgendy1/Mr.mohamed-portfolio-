@@ -12,6 +12,8 @@ export interface ArtworkFrameSpec {
   id: ArtworkSoundVariant;
   image: string;
   quote: string;
+  arabicVerse?: string;
+  englishVerse?: string;
   alt: string;
   roomLabel: { en: string; ar: string };
   note: { en: string; ar: string };
@@ -38,6 +40,19 @@ export const ARTWORK_FRAMES: Record<ArtworkSoundVariant, ArtworkFrameSpec> = {
     note: {
       en: 'A contemplative reminder that freedom begins within our own imagination and persistence.',
       ar: 'تذكير شاعري بأن الأجنحة الحقيقية تنبع من الإرادة والخيال والمثابرة.',
+    },
+  },
+  verse: {
+    id: 'verse',
+    image: '/src/assets/images/frame_shore_wc_v12_crop.jpg',
+    quote: 'Surah Al-Qamar · 54:10',
+    arabicVerse: '﴿ فَدَعَا رَبَّهُ أَنِّي مَغْلُوبٌ فَانْتَصِرْ ﴾',
+    englishVerse: 'So he invoked his Lord, "Indeed, I am overpowered, so help."',
+    alt: 'Hand-painted watercolor and sepia-ink shoreline under muted slate-blue storm clouds with distant lighthouse, soaring birds, lone figure standing on reflective wet sand, and Surah Al-Qamar 54:10 verse',
+    roomLabel: { en: 'Main Lounge', ar: 'الصالة الرئيسية' },
+    note: {
+      en: 'Surah Al-Qamar, Ayah 10 — a quiet moment of honesty, trust, and hope.',
+      ar: 'سورة القمر، الآية ١٠ — وقفة هادئة من الصدق والتوكل والأمل.',
     },
   },
 };
@@ -96,9 +111,9 @@ export function ArtworkFrameModal({
       aria-modal="true"
       aria-label={spec.quote}
       data-testid={`artwork-modal-${variant}`}
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[4px] transition-opacity duration-250 sm:p-6 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/78 p-4 backdrop-blur-[4px] transition-opacity duration-250 sm:p-6 ${
         entered ? 'opacity-100' : 'opacity-0'
-      } ${isDark ? 'bg-[#070b12]/80' : 'bg-[#121614]/65'}`}
+      }`}
       onClick={handleClose}
     >
       <div
@@ -112,11 +127,7 @@ export function ArtworkFrameModal({
           dir={isRtl ? 'rtl' : 'ltr'}
           className="mb-3 flex w-full items-center justify-between gap-2 px-1"
         >
-          <span
-            className={`text-xs font-medium tracking-wide ${
-              isDark ? 'text-[#e8d9b8]/85' : 'text-[#fbf5e8]/92'
-            }`}
-          >
+          <span className="text-xs font-medium tracking-wide text-[#F5F5F5]/85">
             {spec.roomLabel[lang]}
           </span>
           <div className="flex items-center gap-2">
@@ -125,7 +136,7 @@ export function ArtworkFrameModal({
                 type="button"
                 onClick={() => playArtworkFrameSound(variant, soundMuted)}
                 aria-label={isRtl ? 'إعادة صوت اللوحة' : 'Replay frame chime'}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#e4ba6c]/35 bg-[#161e2b]/75 text-[#f2dfb5] transition-colors hover:bg-[#232f42]"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#2E2E2E] bg-[#1F1F1F] text-[#FF8340] transition-colors hover:border-[#FF8340] hover:bg-[#262626]"
               >
                 <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -135,7 +146,7 @@ export function ArtworkFrameModal({
               onClick={handleClose}
               data-testid="artwork-close-button"
               aria-label={isRtl ? 'العودة إلى الغرفة' : 'Return to room'}
-              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#e4ba6c]/35 bg-[#161e2b]/80 px-3 text-xs font-medium text-[#f6ebd4] transition-colors hover:bg-[#232f42]"
+              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#1F1F1F] px-3 text-xs font-medium text-[#F5F5F5] transition-colors hover:border-[#FF8340] hover:text-[#FF8340]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{isRtl ? 'إغلاق' : 'Close'}</span>
@@ -182,8 +193,31 @@ export function ArtworkFrameModal({
                 <img
                   src={spec.image}
                   alt={spec.alt}
+                  referrerPolicy="no-referrer"
                   className="block max-h-[58dvh] w-full object-cover object-center select-none"
                 />
+                {spec.arabicVerse && (
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 pb-[18%] text-center">
+                    <p
+                      dir="rtl"
+                      lang="ar"
+                      style={{ fontFamily: '"Amiri", Georgia, serif' }}
+                      className="text-[20px] leading-relaxed font-bold text-[#141a22] drop-shadow-[0_1px_10px_rgba(255,255,255,0.85)] sm:text-[26px]"
+                    >
+                      {spec.arabicVerse}
+                    </p>
+                    {spec.englishVerse && (
+                      <p
+                        dir="ltr"
+                        lang="en"
+                        style={{ fontFamily: '"Lora", Georgia, serif' }}
+                        className="mt-1.5 max-w-[330px] text-[12px] leading-snug font-medium text-[#1b2430] drop-shadow-[0_1px_8px_rgba(255,255,255,0.9)] sm:text-[14px]"
+                      >
+                        {spec.englishVerse}
+                      </p>
+                    )}
+                  </div>
+                )}
                 {/* Ultra-subtle museum glass reflection sheen */}
                 <div
                   aria-hidden="true"
@@ -216,9 +250,7 @@ export function ArtworkFrameModal({
         {/* Quiet poetic caption note below the frame */}
         <p
           dir={isRtl ? 'rtl' : 'ltr'}
-          className={`mt-3 max-w-[420px] text-center text-xs leading-relaxed ${
-            isDark ? 'text-[#ded1b6]/80' : 'text-[#f8f1e4]/88'
-          }`}
+          className="mt-3 max-w-[420px] text-center text-xs leading-relaxed text-[#F5F5F5]/82"
         >
           {spec.note[lang]}
         </p>

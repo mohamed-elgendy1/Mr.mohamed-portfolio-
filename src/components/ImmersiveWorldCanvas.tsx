@@ -5,18 +5,29 @@ import { StudioFloorplan } from './StudioFloorplan';
 import { WelcomeIntroPanel } from './WelcomeIntroPanel';
 import { ARTWORK_FRAMES } from './ArtworkFrameModal';
 import {
+  createLeafBurst,
   drawAmbientSunlitAtmosphere,
   drawArtisticWallFrame,
-  drawDiegeticAnalogWallClock,
+  drawCalendarNumeralsOnPaintedCards,
+  drawClockHandsOnPaintedDial,
   drawDiegeticCat,
-  drawDiegeticDeskCalendar,
-  drawDiegeticDigitalDeskClock,
+  drawHubFloorLampOverlay,
+  drawLeafParticles,
+  drawNewspaperFoldTransition,
   drawNightAtmosphere,
+  drawTeaSteamOverlay,
   drawTechLampLightOverlay,
+  type CatWakeStage,
+  type FallingLeafParticle,
 } from '../utils/diegeticObjects';
 import {
   playArtworkFrameSound,
+  playCameraShutterSound,
   playCatMeow,
+  playLampSwitchSound,
+  playLeafRustleSound,
+  playNewspaperFoldSound,
+  playPaperRustleSound,
   speakGreeting,
   stopGreetingSpeech,
 } from '../utils/studioAudio';
@@ -55,8 +66,12 @@ interface ImmersiveWorldCanvasProps {
   roomRequest?: { roomId: SimRoomId; token: number } | null;
   soundMuted?: boolean;
   techLampOn?: boolean;
+  hubLampOn?: boolean;
   onToggleSound?: () => void;
+  onToggleHubLamp?: () => void;
   onOpenLampModal?: () => void;
+  onOpenNewspaper?: () => void;
+  onReturnEntrance?: () => void;
   onOpenAboutMe?: () => void;
   onSelectObject: (id: SceneObjectId) => void;
   onInteractStation?: (station: RoomStation) => void;
@@ -79,7 +94,12 @@ const THEME_FADE_DURATION_MS = 380;
 const MAX_CANVAS_DPR = 2;
 
 const LAMP_FADE_DURATION_MS = 340;
-const CAT_MEOW_ANIM_MS = 1920;
+const NEWSPAPER_FOLD_DURATION_MS = 650;
+const CAT_MEOW_ANIM_MS = 1350;
+const CAT_STAGE_ANIM_MS = 1150;
+const CAMERA_FLASH_MS = 240;
+const HUB_READING_IMAGE = '/src/assets/images/hub_day_reading_v12_fixed.jpg';
+const HUB_NIGHT_READING_IMAGE = '/src/assets/images/hub_day_reading_v12_fixed.jpg';
 const WELCOME_SESSION_KEY = 'mohamed_alaa_welcome_shown_v1';
 
 function readWelcomeSeen(): boolean {
@@ -107,8 +127,12 @@ export function ImmersiveWorldCanvas({
   roomRequest,
   soundMuted = false,
   techLampOn = true,
+  hubLampOn = true,
   onToggleSound,
+  onToggleHubLamp,
   onOpenLampModal,
+  onOpenNewspaper,
+  onReturnEntrance,
   onOpenAboutMe,
   onSelectObject,
   onInteractStation,
@@ -141,13 +165,32 @@ export function ImmersiveWorldCanvas({
   const techLampFadeStartRef = useRef<number>(0);
   const techLampFadeFromRef = useRef(techLampOn ? 1 : 0);
   const techLampFadeActiveRef = useRef(false);
+  const hubLampOnRef = useRef(hubLampOn);
+  const hubLampMixRef = useRef(hubLampOn ? 1 : 0);
+  const hubLampFadeStartRef = useRef<number>(0);
+  const hubLampFadeFromRef = useRef(hubLampOn ? 1 : 0);
+  const hubLampFadeActiveRef = useRef(false);
+  const newspaperFoldedRef = useRef(false);
+  const newspaperFoldingRef = useRef(false);
+  const newspaperFoldStartRef = useRef<number>(0);
+  const catStageRef = useRef<CatWakeStage>(0);
+  const catStageChangeRef = useRef<number>(0);
   const catMeowStartRef = useRef<number | null>(null);
+  const leafParticlesRef = useRef<FallingLeafParticle[]>([]);
+  const cameraFlashStartRef = useRef<number | null>(null);
 
   const imagesRef = useRef<Partial<Record<SimRoomId, HTMLImageElement>>>({});
   const nightImagesRef = useRef<Partial<Record<SimRoomId, HTMLImageElement>>>({});
-  const artworkImagesRef = useRef<{ knowledge: HTMLImageElement | null; wings: HTMLImageElement | null }>({
+  const hubReadingImgRef = useRef<HTMLImageElement | null>(null);
+  const hubNightReadingImgRef = useRef<HTMLImageElement | null>(null);
+  const artworkImagesRef = useRef<{
+    knowledge: HTMLImageElement | null;
+    wings: HTMLImageElement | null;
+    verse: HTMLImageElement | null;
+  }>({
     knowledge: null,
     wings: null,
+    verse: null,
   });
   const cursorRef = useRef<'grab' | 'grabbing' | 'pointer'>('grab');
   const viewportRef = useRef<Size2D>({ width: 1200, height: 740 });
@@ -285,6 +328,20 @@ export function ImmersiveWorldCanvas({
     scheduleRender();
   }, [techLampOn, scheduleRender]);
 
+  // Smoothly animate Main Lounge arched brass floor lamp ON/OFF lighting
+  useEffect(() => {
+    const prevOn = hubLampOnRef.current;
+    hubLampOnRef.current = hubLampOn;
+    if (prevOn !== hubLampOn) {
+      hubLampFadeFromRef.current = hubLampMixRef.current;
+      hubLampFadeStartRef.current = performance.now();
+      hubLampFadeActiveRef.current = true;
+    } else {
+      hubLampMixRef.current = hubLampOn ? 1 : 0;
+    }
+    scheduleRender();
+  }, [hubLampOn, scheduleRender]);
+
   // Stop any welcome speech on unmount
   useEffect(() => {
     return () => {
@@ -330,7 +387,37 @@ export function ImmersiveWorldCanvas({
         };
       }
     }
-    for (const key of ['knowledge', 'wings'] as const) {
+    const readingImg = new Image();
+    readingImg.decoding = 'async';
+    readingImg.src = HUB_READING_IMAGE;
+    readingImg.onload = () => {
+      if (!active) return;
+      hubReadingImgRef.current = readingImg;
+      if (typeof readingImg.decode === 'function') {
+        void readingImg.decode().catch(() => {});
+      }
+      if (roomIdRef.current === 'hub') {
+        scheduleRender();
+      }
+    };
+
+    if (HUB_NIGHT_READING_IMAGE) {
+      const nightReadingImg = new Image();
+      nightReadingImg.decoding = 'async';
+      nightReadingImg.src = HUB_NIGHT_READING_IMAGE;
+      nightReadingImg.onload = () => {
+        if (!active) return;
+        hubNightReadingImgRef.current = nightReadingImg;
+        if (typeof nightReadingImg.decode === 'function') {
+          void nightReadingImg.decode().catch(() => {});
+        }
+        if (roomIdRef.current === 'hub' && isDarkRef.current) {
+          scheduleRender();
+        }
+      };
+    }
+
+    for (const key of ['knowledge', 'wings', 'verse'] as const) {
       const artImg = new Image();
       artImg.decoding = 'async';
       artImg.src = ARTWORK_FRAMES[key].image;
@@ -416,6 +503,7 @@ export function ImmersiveWorldCanvas({
       transitionStartRef.current = performance.now();
       transitionActiveRef.current = true;
       hoverRef.current = null;
+      leafParticlesRef.current = [];
       velocityRef.current = { x: 0, y: 0 };
 
       roomIdRef.current = nextId;
@@ -573,21 +661,52 @@ export function ImmersiveWorldCanvas({
         );
       };
 
-      // Draw crisp base room painting (and separate night layer only if explicitly configured)
-      if (!hasSeparateNight) {
-        if (hasDay) blit(dayImg!, alpha, true);
-      } else if (nightMix <= 0.002) {
-        if (hasDay) blit(dayImg!, alpha, true);
-      } else if (nightMix >= 0.998 || !hasDay) {
-        blit(nightImg!, alpha, false);
+      const nowPerf = performance.now();
+      const readingImg = hubReadingImgRef.current;
+      const nightReadingImg = hubNightReadingImgRef.current;
+      const hasReadingDay = Boolean(readingImg && readingImg.complete && readingImg.naturalWidth > 0);
+      const hasReadingNight =
+        Boolean(nightReadingImg && nightReadingImg.complete && nightReadingImg.naturalWidth > 0) &&
+        HUB_NIGHT_READING_IMAGE !== HUB_READING_IMAGE;
+      const isHubReading = id === 'hub' && !newspaperFoldedRef.current && (hasReadingDay || hasReadingNight);
+      const isHubFolding = id === 'hub' && newspaperFoldingRef.current;
+      const foldProgress = isHubFolding
+        ? Math.min(1, Math.max(0, (nowPerf - newspaperFoldStartRef.current) / NEWSPAPER_FOLD_DURATION_MS))
+        : 0;
+
+      const drawPair = (
+        dImg: HTMLImageElement | null | undefined,
+        nImg: HTMLImageElement | null | undefined,
+        hasD: boolean,
+        hasN: boolean,
+        layerAlpha: number
+      ) => {
+        if (layerAlpha <= 0.002) return;
+        if (!hasN) {
+          if (hasD) blit(dImg!, layerAlpha, true);
+        } else if (nightMix <= 0.002) {
+          if (hasD) blit(dImg!, layerAlpha, true);
+        } else if (nightMix >= 0.998 || !hasD) {
+          blit(nImg!, layerAlpha, false);
+        } else {
+          blit(dImg!, layerAlpha, true);
+          blit(nImg!, layerAlpha * nightMix, false);
+        }
+      };
+
+      // Draw crisp pixel-aligned Day / Night room painting across all states
+      if (isHubReading && !isHubFolding) {
+        drawPair(readingImg, nightReadingImg, hasReadingDay, hasReadingNight, alpha);
+      } else if (isHubFolding && (hasReadingDay || hasReadingNight)) {
+        drawPair(readingImg, nightReadingImg, hasReadingDay, hasReadingNight, alpha * (1 - foldProgress));
+        drawPair(dayImg, nightImg, hasDay, hasSeparateNight, alpha * foldProgress);
       } else {
-        blit(dayImg!, alpha, true);
-        blit(nightImg!, alpha * nightMix, false);
+        drawPair(dayImg, nightImg, hasDay, hasSeparateNight, alpha);
       }
 
-      // Pixel-aligned starry twilight sky, twinkling stars, crescent moon & warm practical lamp pools
-      const nowPerf = performance.now();
-      if (!hasSeparateNight && nightMix > 0.005) {
+      // Fallback procedural twilight ONLY if a separate night asset failed to load
+      const usingRealNight = isHubReading && !isHubFolding ? hasReadingNight : hasSeparateNight;
+      if (!usingRealNight && nightMix > 0.005) {
         ctx.globalAlpha = alpha;
         drawNightAtmosphere(
           ctx,
@@ -637,9 +756,21 @@ export function ImmersiveWorldCanvas({
       ctx.globalAlpha = alpha;
 
       if (id === 'hub') {
-        const sp = worldPctToScreen(cam, { x: 49.5, y: 22.8 }, { width: natW, height: natH });
-        const clockRadius = Math.max(18, drawW * 0.036);
-        drawDiegeticAnalogWallClock(
+        // Functional arched brass floor lamp ON/OFF lighting (no neon or harsh bloom)
+        drawHubFloorLampOverlay(
+          ctx,
+          cam.tx,
+          cam.ty,
+          drawW,
+          drawH,
+          hubLampMixRef.current,
+          nightMix
+        );
+
+        // Live hand-inked clock ticks & ticking hands directly inside the painted antique-brass wall clock dial
+        const sp = worldPctToScreen(cam, { x: 42.22, y: 37.17 }, { width: natW, height: natH });
+        const clockRadius = Math.max(14, drawW * 0.0276);
+        drawClockHandsOnPaintedDial(
           ctx,
           sp.x,
           sp.y,
@@ -649,21 +780,73 @@ export function ImmersiveWorldCanvas({
           hoveredId === 'hub-wall-clock'
         );
 
-        // Outer Lounge framed artwork: "If the world refuses to give you wings, grow your own."
-        const wingsTL = worldPctToScreen(cam, { x: 54.6, y: 13.6 }, { width: natW, height: natH });
-        const wingsBR = worldPctToScreen(cam, { x: 63.6, y: 34.0 }, { width: natW, height: natH });
-        drawArtisticWallFrame(
-          ctx,
-          wingsTL.x,
-          wingsTL.y,
-          wingsBR.x - wingsTL.x,
-          wingsBR.y - wingsTL.y,
-          artworkImagesRef.current.wings,
-          ARTWORK_FRAMES.wings.quote,
-          nightMix,
-          hoveredId === 'hub-wings-frame',
-          'right'
-        );
+        // Render the hand-painted watercolor shoreline Quranic verse artwork natively inside the top small wooden frame
+        const verseImg = artworkImagesRef.current.verse;
+        if (verseImg && verseImg.complete && verseImg.naturalWidth > 0) {
+          const vfTL = worldPctToScreen(cam, { x: 52.25, y: 27.34 }, { width: natW, height: natH });
+          const vfBR = worldPctToScreen(cam, { x: 56.76, y: 34.90 }, { width: natW, height: natH });
+          const vfW = vfBR.x - vfTL.x;
+          const vfH = vfBR.y - vfTL.y;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(vfTL.x, vfTL.y, vfW, vfH);
+          ctx.clip();
+          ctx.drawImage(verseImg, vfTL.x, vfTL.y, vfW, vfH);
+          // Match the room's watercolor lighting cleanly at night so the painting feels physically hung on the wall
+          if (nightMix > 0.01) {
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillStyle = `rgba(62, 74, 108, ${0.56 * nightMix})`;
+            ctx.fillRect(vfTL.x, vfTL.y, vfW, vfH);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+          // Delicate calligraphy band rendered in sepia-charcoal ink matching the illustration linework
+          if (vfW >= 36) {
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const arPx = Math.max(5.2, vfW * 0.118);
+            ctx.font = `700 ${arPx.toFixed(1)}px "Amiri", Georgia, serif`;
+            ctx.fillStyle = nightMix > 0.5 ? 'rgba(22, 24, 30, 0.88)' : 'rgba(34, 32, 30, 0.90)';
+            ctx.fillText('فَدَعَا رَبَّهُ أَنِّي مَغْلُوبٌ فَانْتَصِرْ', vfTL.x + vfW * 0.5, vfTL.y + vfH * 0.44, vfW * 0.90);
+            ctx.direction = 'ltr';
+          }
+          // Thin inner bevel hairline so the painting sits physically inside the carved wood frame mat
+          ctx.strokeStyle = 'rgba(42, 30, 18, 0.30)';
+          ctx.lineWidth = Math.max(0.75, drawW * 0.0008);
+          ctx.strokeRect(vfTL.x, vfTL.y, vfW, vfH);
+          ctx.restore();
+        }
+
+        // Brief folded newspaper animation moving from Mohamed's hands onto the round coffee table
+        if (isHubFolding) {
+          const fromPt = worldPctToScreen(cam, { x: 45.5, y: 55.5 }, { width: natW, height: natH });
+          const toPt = worldPctToScreen(cam, { x: 60.5, y: 83.2 }, { width: natW, height: natH });
+          drawNewspaperFoldTransition(
+            ctx,
+            fromPt.x,
+            fromPt.y,
+            toPt.x,
+            toPt.y,
+            Math.max(48, drawW * 0.075),
+            foldProgress
+          );
+        }
+
+        // Gentle rising steam wisps ONLY while reading (tea is still full & hot!).
+        // Once the newspaper is put down and tea is drunk down, steam STOPS completely.
+        if (!newspaperFoldedRef.current && !isHubFolding) {
+          const teaSp = worldPctToScreen(cam, { x: 48.18, y: 77.3 }, { width: natW, height: natH });
+          drawTeaSteamOverlay(
+            ctx,
+            teaSp.x,
+            teaSp.y,
+            Math.max(11, drawW * 0.015),
+            nowPerf,
+            0.92,
+            nightMix,
+            Boolean(prefersReduced)
+          );
+        }
 
         // Subtle warm golden welcome glow behind Mohamed while the one-time welcome panel is visible
         if (welcomeVisibleRef.current && alpha > 0.5) {
@@ -681,11 +864,13 @@ export function ImmersiveWorldCanvas({
           ctx.restore();
         }
 
-        // Hand-inked curled tabby studio cat resting naturally on the left side of the woven rug
+        // Enlarged 5-stage interactive curled tabby studio cat on the warm terracotta striped rug
         const catSp = worldPctToScreen(cam, { x: 24.4, y: 87.2 }, { width: natW, height: natH });
-        const catW = Math.max(76, drawW * 0.088);
+        const catW = Math.max(106, drawW * 0.132);
         const meowAge =
           catMeowStartRef.current !== null ? nowPerf - catMeowStartRef.current : null;
+        const stageAge =
+          catStageChangeRef.current > 0 ? nowPerf - catStageChangeRef.current : 9999;
         drawDiegeticCat(
           ctx,
           catSp.x,
@@ -696,7 +881,9 @@ export function ImmersiveWorldCanvas({
           hoveredId === 'hub-cat',
           meowAge,
           langRef.current,
-          Boolean(prefersReduced)
+          Boolean(prefersReduced),
+          catStageRef.current,
+          stageAge
         );
       } else if (id === 'math') {
         const chartTL = worldPctToScreen(cam, { x: 43.9, y: 23.4 }, { width: natW, height: natH });
@@ -714,29 +901,32 @@ export function ImmersiveWorldCanvas({
           'right'
         );
 
-        const calCenter = worldPctToScreen(cam, { x: 68.4, y: 69.5 }, { width: natW, height: natH });
-        const calW = Math.max(62, drawW * 0.112);
-        drawDiegeticDeskCalendar(
+        // Live bold ink numerals painted directly onto the 2 blank hanging cards of the brass bicycle calendar in studio_math_v4
+        drawCalendarNumeralsOnPaintedCards(
           ctx,
-          calCenter.x,
-          calCenter.y,
-          calW,
+          { centerXPct: 68.20, centerYPct: 59.38, widthPct: 3.27, heightPct: 9.89, skewY: 0.24 },
+          { centerXPct: 72.35, centerYPct: 61.20, widthPct: 3.41, heightPct: 10.42, skewY: 0.24 },
+          cam.tx,
+          cam.ty,
+          drawW,
+          drawH,
           wallNow,
           nightMix,
-          hoveredId === 'math-desk-calendar',
-          langRef.current
+          hoveredId === 'math-desk-calendar'
         );
       } else if (id === 'tech') {
-        const clkCenter = worldPctToScreen(cam, { x: 66.2, y: 54.4 }, { width: natW, height: natH });
-        const clkW = Math.max(54, drawW * 0.098);
-        drawDiegeticDigitalDeskClock(
+        // Live bold ink numerals painted directly onto the 2 blank hanging cards of the brass bicycle calendar in studio_tech_v4
+        drawCalendarNumeralsOnPaintedCards(
           ctx,
-          clkCenter.x,
-          clkCenter.y,
-          clkW,
+          { centerXPct: 71.37, centerYPct: 50.13, widthPct: 3.05, heightPct: 8.07, skewY: 0.0 },
+          { centerXPct: 75.65, centerYPct: 50.13, widthPct: 3.05, heightPct: 8.07, skewY: 0.0 },
+          cam.tx,
+          cam.ty,
+          drawW,
+          drawH,
           wallNow,
           nightMix,
-          hoveredId === 'tech-digital-clock'
+          hoveredId === 'tech-desk-calendar'
         );
       }
 
@@ -769,6 +959,19 @@ export function ImmersiveWorldCanvas({
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, rad, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Scattered fluttering olive leaves when visitors touch a studio plant
+      if (id === roomIdRef.current && leafParticlesRef.current.length > 0) {
+        drawLeafParticles(
+          ctx,
+          leafParticlesRef.current,
+          cam.tx,
+          cam.ty,
+          drawW,
+          drawH,
+          nightMix
+        );
       }
 
       ctx.restore();
@@ -835,13 +1038,88 @@ export function ImmersiveWorldCanvas({
         techLampMixRef.current = targetLamp;
       }
 
-      // Keep smooth animation frames running briefly while the cat reacts to a tap/click
+      // Smooth Main Lounge floor lamp ON/OFF lighting fade
+      const targetHubLamp = hubLampOnRef.current ? 1 : 0;
+      if (hubLampFadeActiveRef.current) {
+        if (prefersReduced) {
+          hubLampMixRef.current = targetHubLamp;
+          hubLampFadeActiveRef.current = false;
+        } else {
+          const elapsed = now - hubLampFadeStartRef.current;
+          const rawT = Math.min(1, elapsed / LAMP_FADE_DURATION_MS);
+          const eased = 1 - Math.pow(1 - rawT, 3);
+          hubLampMixRef.current =
+            hubLampFadeFromRef.current + (targetHubLamp - hubLampFadeFromRef.current) * eased;
+          if (rawT >= 1) {
+            hubLampMixRef.current = targetHubLamp;
+            hubLampFadeActiveRef.current = false;
+          } else {
+            needsNextFrame = true;
+          }
+        }
+      } else {
+        hubLampMixRef.current = targetHubLamp;
+      }
+
+      // Newspaper folding animation onto coffee table
+      if (newspaperFoldingRef.current) {
+        const foldAge = now - newspaperFoldStartRef.current;
+        if (foldAge >= NEWSPAPER_FOLD_DURATION_MS || prefersReduced) {
+          newspaperFoldingRef.current = false;
+          newspaperFoldedRef.current = true;
+        } else {
+          needsNextFrame = true;
+        }
+      }
+
+      // Keep smooth animation frames running briefly while the cat transitions stages or meows
+      if (catStageChangeRef.current > 0 && !prefersReduced) {
+        if (now - catStageChangeRef.current < CAT_STAGE_ANIM_MS) {
+          needsNextFrame = true;
+        }
+      }
       if (catMeowStartRef.current !== null) {
         const age = now - catMeowStartRef.current;
         if (age < CAT_MEOW_ANIM_MS && !prefersReduced) {
           needsNextFrame = true;
         } else if (age >= CAT_MEOW_ANIM_MS) {
           catMeowStartRef.current = null;
+        }
+      }
+
+      // Step falling olive-leaf particles with gentle flutter physics
+      if (leafParticlesRef.current.length > 0) {
+        const dtSec = Math.min(0.05, dt / 1000);
+        const nextLeaves: FallingLeafParticle[] = [];
+        for (const lf of leafParticlesRef.current) {
+          const life = lf.life + dtSec;
+          if (life >= lf.maxLife) continue;
+          const sway = Math.sin(life * 3.1 + lf.swayPhase) * lf.swayAmp;
+          nextLeaves.push({
+            ...lf,
+            life,
+            xPct: lf.xPct + (lf.vxPct + sway) * dtSec,
+            yPct: lf.yPct + lf.vyPct * dtSec,
+            vxPct: lf.vxPct * Math.pow(0.28, dtSec),
+            vyPct: lf.vyPct + 8.4 * dtSec,
+            angle: lf.angle + lf.spin * dtSec,
+          });
+        }
+        leafParticlesRef.current = nextLeaves;
+        if (nextLeaves.length > 0 && !prefersReduced) {
+          needsNextFrame = true;
+        }
+      }
+
+      // Optical camera shutter flash fade
+      let cameraFlashAlpha = 0;
+      if (cameraFlashStartRef.current !== null) {
+        const flashAge = now - cameraFlashStartRef.current;
+        if (flashAge >= CAMERA_FLASH_MS) {
+          cameraFlashStartRef.current = null;
+        } else {
+          cameraFlashAlpha = Math.max(0, 1 - flashAge / CAMERA_FLASH_MS) * 0.72;
+          needsNextFrame = true;
         }
       }
 
@@ -918,6 +1196,12 @@ export function ImmersiveWorldCanvas({
         }
       } else {
         drawRoomLayer(activeId, currentCamRef.current, 1, nightMix, smoothingQuality);
+      }
+
+      // Crisp brief camera shutter flash across viewport when clicking the vintage camera
+      if (cameraFlashAlpha > 0.01) {
+        ctx.fillStyle = `rgba(255, 252, 244, ${cameraFlashAlpha})`;
+        ctx.fillRect(0, 0, vp.width, vp.height);
       }
 
       if (needsNextFrame) {
@@ -1009,6 +1293,9 @@ export function ImmersiveWorldCanvas({
       if (pct.x < 0 || pct.x > 100 || pct.y < 0 || pct.y > 100) return null;
 
       for (const station of room.stations) {
+        if (id === 'hub' && station.id === 'hub-newspaper' && !newspaperFoldedRef.current) {
+          continue;
+        }
         if (isPointInHitRect(pct, station.hitbox)) {
           return { kind: 'station', station };
         }
@@ -1112,7 +1399,10 @@ export function ImmersiveWorldCanvas({
         const prevHoverId = hoverRef.current?.id ?? null;
         if (hit) {
           const item = hit.kind === 'door' ? hit.door : hit.station;
-          const label = item.label[lang];
+          let label = item.label[lang];
+          if (hit.kind === 'station' && hit.station.id === 'hub-about' && !newspaperFoldedRef.current) {
+            label = lang === 'ar' ? 'أ. محمد · ضع الجريدة' : 'Fold Newspaper';
+          }
           hoverRef.current = {
             kind: hit.kind,
             id: item.id,
@@ -1294,9 +1584,55 @@ export function ImmersiveWorldCanvas({
 
     if (hit.kind === 'door') {
       enterRoom(hit.door.targetRoom, { x: hit.door.x, y: hit.door.y });
+    } else if (hit.station.interaction === 'entrance-door') {
+      onReturnEntrance?.();
+    } else if (hit.station.interaction === 'hub-lamp') {
+      const nextOn = !hubLampOnRef.current;
+      playLampSwitchSound(nextOn, soundMutedRef.current);
+      onToggleHubLamp?.();
+      scheduleRender();
+    } else if (hit.station.interaction === 'newspaper') {
+      playPaperRustleSound(soundMutedRef.current);
+      onOpenNewspaper?.();
+    } else if (hit.station.interaction === 'plant') {
+      const originX = hit.station.x;
+      const originY = hit.station.id === 'hub-olive-tree' ? 50.5 : hit.station.y;
+      const burst = createLeafBurst(originX, originY, hit.station.id === 'hub-olive-tree' ? 14 : 9);
+      leafParticlesRef.current = [...leafParticlesRef.current.slice(-26), ...burst];
+      playLeafRustleSound(soundMutedRef.current);
+      scheduleRender();
+    } else if (hit.station.interaction === 'gallery') {
+      playCameraShutterSound(soundMutedRef.current);
+      cameraFlashStartRef.current = performance.now();
+      scheduleRender();
+      if (onInteractStation) {
+        window.setTimeout(() => {
+          onInteractStation(hit.station);
+        }, 120);
+      }
+    } else if (hit.station.id === 'hub-about' && !newspaperFoldedRef.current) {
+      if (!newspaperFoldingRef.current) {
+        newspaperFoldingRef.current = true;
+        newspaperFoldStartRef.current = performance.now();
+        playNewspaperFoldSound(soundMutedRef.current);
+        scheduleRender();
+      }
     } else if (hit.station.interaction === 'cat') {
-      catMeowStartRef.current = performance.now();
-      playCatMeow(soundMutedRef.current);
+      const nowPerf = performance.now();
+      const prevStage = catStageRef.current;
+      if (prevStage < 4) {
+        const nextStage = (prevStage + 1) as CatWakeStage;
+        catStageRef.current = nextStage;
+        catStageChangeRef.current = nowPerf;
+        if (nextStage === 4) {
+          catMeowStartRef.current = nowPerf;
+          playCatMeow(soundMutedRef.current, true);
+        }
+      } else {
+        catStageChangeRef.current = nowPerf;
+        catMeowStartRef.current = nowPerf;
+        playCatMeow(soundMutedRef.current, false);
+      }
       scheduleRender();
     } else if (hit.station.interaction === 'lamp') {
       if (onOpenLampModal) {
@@ -1309,6 +1645,9 @@ export function ImmersiveWorldCanvas({
       if (onInteractStation) onInteractStation(hit.station);
     } else if (hit.station.interaction === 'artwork-wings') {
       playArtworkFrameSound('wings', soundMutedRef.current);
+      if (onInteractStation) onInteractStation(hit.station);
+    } else if (hit.station.interaction === 'artwork-verse') {
+      playArtworkFrameSound('verse', soundMutedRef.current);
       if (onInteractStation) onInteractStation(hit.station);
     } else if (onInteractStation) {
       onInteractStation(hit.station);
@@ -1445,11 +1784,7 @@ export function ImmersiveWorldCanvas({
       {hoverLabel && !interactionLocked && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shadow-md transition-opacity ${
-            isDark
-              ? 'border-[#e4ba6c]/40 bg-[#0c1424]/92 text-[#f6ead0]'
-              : 'border-[#5e4e38]/28 bg-[#fbf7ef]/94 text-[#1f1b15]'
-          }`}
+          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg border border-[#FF8340]/45 bg-[#171717]/94 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#F5F5F5] shadow-md transition-opacity"
           style={{
             left: Math.max(76, Math.min(viewportRef.current.width - 76, hoverLabel.x)),
             top: Math.max(36, hoverLabel.y - 14),
@@ -1490,9 +1825,54 @@ export function ImmersiveWorldCanvas({
             key={station.id}
             type="button"
             onClick={() => {
+              if (station.interaction === 'entrance-door') {
+                onReturnEntrance?.();
+                return;
+              }
+              if (station.interaction === 'hub-lamp') {
+                playLampSwitchSound(!hubLampOnRef.current, soundMutedRef.current);
+                onToggleHubLamp?.();
+                scheduleRender();
+                return;
+              }
+              if (station.interaction === 'newspaper') {
+                playPaperRustleSound(soundMutedRef.current);
+                onOpenNewspaper?.();
+                return;
+              }
+              if (station.interaction === 'plant') {
+                const originY = station.id === 'hub-olive-tree' ? 50.5 : station.y;
+                const burst = createLeafBurst(station.x, originY, station.id === 'hub-olive-tree' ? 14 : 9);
+                leafParticlesRef.current = [...leafParticlesRef.current.slice(-26), ...burst];
+                playLeafRustleSound(soundMutedRef.current);
+                scheduleRender();
+                return;
+              }
+              if (station.interaction === 'gallery') {
+                playCameraShutterSound(soundMutedRef.current);
+                cameraFlashStartRef.current = performance.now();
+                scheduleRender();
+                if (onInteractStation) {
+                  window.setTimeout(() => onInteractStation(station), 120);
+                }
+                return;
+              }
               if (station.interaction === 'cat') {
-                catMeowStartRef.current = performance.now();
-                playCatMeow(soundMutedRef.current);
+                const nowPerf = performance.now();
+                const prevStage = catStageRef.current;
+                if (prevStage < 4) {
+                  const nextStage = (prevStage + 1) as CatWakeStage;
+                  catStageRef.current = nextStage;
+                  catStageChangeRef.current = nowPerf;
+                  if (nextStage === 4) {
+                    catMeowStartRef.current = nowPerf;
+                    playCatMeow(soundMutedRef.current, true);
+                  }
+                } else {
+                  catStageChangeRef.current = nowPerf;
+                  catMeowStartRef.current = nowPerf;
+                  playCatMeow(soundMutedRef.current, false);
+                }
                 scheduleRender();
                 return;
               }

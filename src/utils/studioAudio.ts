@@ -28,60 +28,300 @@ function getAudioContext(): AudioContext | null {
 }
 
 /**
- * Plays a short, gentle, melodic cat meow synthesized with two blended harmonics
- * shaped through a softly rising-then-falling resonant bandpass filter.
+ * Plays a soft, natural wake-up cat meow using blended fundamental + gentle harmonics,
+ * subtle pitch inflection, airy breath noise, and a warm resonant vocal formant filter.
  */
-export function playCatMeow(muted: boolean): boolean {
+export function playCatMeow(muted: boolean, gentleWake = false): boolean {
   if (muted) return false;
   const ctx = getAudioContext();
   if (!ctx) return false;
 
   try {
     const now = ctx.currentTime;
-    const duration = 0.56;
+    const duration = gentleWake ? 0.68 : 0.54;
 
-    const oscMain = ctx.createOscillator();
-    const oscHarm = ctx.createOscillator();
-    oscMain.type = 'triangle';
-    oscHarm.type = 'sine';
+    // Warm slightly breathy core voice (sine + soft triangle blend)
+    const oscFund = ctx.createOscillator();
+    const oscSecond = ctx.createOscillator();
+    const oscSub = ctx.createOscillator();
+    oscFund.type = 'triangle';
+    oscSecond.type = 'sine';
+    oscSub.type = 'sine';
 
-    // Friendly inquisitive pitch arc ("mew-ow")
-    oscMain.frequency.setValueAtTime(520, now);
-    oscMain.frequency.exponentialRampToValueAtTime(840, now + 0.14);
-    oscMain.frequency.exponentialRampToValueAtTime(640, now + 0.36);
-    oscMain.frequency.exponentialRampToValueAtTime(420, now + duration);
+    // Natural feline rising-then-sighing wake-up pitch contour ("mrr-ew-ow")
+    const base = gentleWake ? 430 : 475;
+    oscFund.frequency.setValueAtTime(base * 0.92, now);
+    oscFund.frequency.exponentialRampToValueAtTime(base * 1.44, now + 0.14);
+    oscFund.frequency.exponentialRampToValueAtTime(base * 1.28, now + 0.32);
+    oscFund.frequency.exponentialRampToValueAtTime(base * 0.78, now + duration);
 
-    oscHarm.frequency.setValueAtTime(1040, now);
-    oscHarm.frequency.exponentialRampToValueAtTime(1680, now + 0.14);
-    oscHarm.frequency.exponentialRampToValueAtTime(980, now + duration);
+    oscSecond.frequency.setValueAtTime(base * 1.84, now);
+    oscSecond.frequency.exponentialRampToValueAtTime(base * 2.88, now + 0.14);
+    oscSecond.frequency.exponentialRampToValueAtTime(base * 1.56, now + duration);
 
-    const harmGain = ctx.createGain();
-    harmGain.gain.setValueAtTime(0.24, now);
+    oscSub.frequency.setValueAtTime(base * 0.5, now);
+    oscSub.frequency.exponentialRampToValueAtTime(base * 0.62, now + 0.16);
+    oscSub.frequency.exponentialRampToValueAtTime(base * 0.38, now + duration);
 
-    // Vocal formant filter sweeps from "ee" -> "aa" -> "oo"
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.setValueAtTime(3.1, now);
-    filter.frequency.setValueAtTime(1150, now);
-    filter.frequency.exponentialRampToValueAtTime(1850, now + 0.16);
-    filter.frequency.exponentialRampToValueAtTime(900, now + duration);
+    const fundGain = ctx.createGain();
+    fundGain.gain.setValueAtTime(0.68, now);
+    const secondGain = ctx.createGain();
+    secondGain.gain.setValueAtTime(0.18, now);
+    const subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0.08, now);
+
+    // Subtle soft breath/purr noise layer for natural texture
+    const noiseLen = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < noiseLen; i++) {
+      nd[i] = (Math.random() * 2 - 1) * 0.22;
+    }
+    const breathSrc = ctx.createBufferSource();
+    breathSrc.buffer = noiseBuf;
+    const breathFilter = ctx.createBiquadFilter();
+    breathFilter.type = 'bandpass';
+    breathFilter.Q.setValueAtTime(2.6, now);
+    breathFilter.frequency.setValueAtTime(1450, now);
+    breathFilter.frequency.exponentialRampToValueAtTime(980, now + duration);
+    const breathGain = ctx.createGain();
+    breathGain.gain.setValueAtTime(0.0001, now);
+    breathGain.gain.exponentialRampToValueAtTime(0.055, now + 0.08);
+    breathGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.85);
+
+    // Smooth formant envelope: soft "mm" -> warm "aa" -> tender "ow"
+    const formant = ctx.createBiquadFilter();
+    formant.type = 'bandpass';
+    formant.Q.setValueAtTime(2.4, now);
+    formant.frequency.setValueAtTime(920, now);
+    formant.frequency.exponentialRampToValueAtTime(1620, now + 0.16);
+    formant.frequency.exponentialRampToValueAtTime(760, now + duration);
+
+    const lowShelf = ctx.createBiquadFilter();
+    lowShelf.type = 'lowpass';
+    lowShelf.frequency.setValueAtTime(2400, now);
 
     const masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(0.0001, now);
-    masterGain.gain.exponentialRampToValueAtTime(0.16, now + 0.06);
-    masterGain.gain.exponentialRampToValueAtTime(0.11, now + 0.28);
+    masterGain.gain.exponentialRampToValueAtTime(gentleWake ? 0.13 : 0.11, now + 0.075);
+    masterGain.gain.exponentialRampToValueAtTime(gentleWake ? 0.095 : 0.08, now + 0.29);
     masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-    oscMain.connect(filter);
-    oscHarm.connect(harmGain);
-    harmGain.connect(filter);
-    filter.connect(masterGain);
+    oscFund.connect(fundGain).connect(formant);
+    oscSecond.connect(secondGain).connect(formant);
+    oscSub.connect(subGain).connect(formant);
+    formant.connect(lowShelf).connect(masterGain);
+
+    breathSrc.connect(breathFilter).connect(breathGain).connect(masterGain);
     masterGain.connect(ctx.destination);
 
-    oscMain.start(now);
-    oscHarm.start(now);
-    oscMain.stop(now + duration + 0.04);
-    oscHarm.stop(now + duration + 0.04);
+    oscFund.start(now);
+    oscSecond.start(now);
+    oscSub.start(now);
+    breathSrc.start(now);
+
+    oscFund.stop(now + duration + 0.05);
+    oscSecond.stop(now + duration + 0.05);
+    oscSub.stop(now + duration + 0.05);
+    breathSrc.stop(now + duration + 0.05);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Plays a gentle two-step crisp paper fold / rustle sound when Mohamed folds
+ * the morning newspaper and sets it on the coffee table.
+ */
+export function playNewspaperFoldSound(muted: boolean): boolean {
+  if (muted) return false;
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+
+  try {
+    const now = ctx.currentTime;
+    const playRustle = (offset: number, dur: number, freqFrom: number, freqTo: number, amp: number) => {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.45;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(1.1, now + offset);
+      bp.frequency.setValueAtTime(freqFrom, now + offset);
+      bp.frequency.exponentialRampToValueAtTime(freqTo, now + offset + dur);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now + offset);
+      g.gain.exponentialRampToValueAtTime(amp, now + offset + dur * 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start(now + offset);
+      src.stop(now + offset + dur + 0.02);
+    };
+
+    playRustle(0, 0.22, 1600, 920, 0.065);
+    playRustle(0.18, 0.18, 1250, 740, 0.05);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Plays a crisp, realistic newsprint page-turn / paper-click rustle when opening
+ * the folded newspaper or flipping to an article inside The Morning Folio.
+ */
+export function playPaperRustleSound(muted: boolean): boolean {
+  if (muted) return false;
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+
+  try {
+    const now = ctx.currentTime;
+    const dur = 0.21;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * (0.42 + 0.35 * env);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(650, now);
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.setValueAtTime(1.35, now);
+    bp.frequency.setValueAtTime(2200, now);
+    bp.frequency.exponentialRampToValueAtTime(1150, now + dur);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.09, now + 0.032);
+    g.gain.exponentialRampToValueAtTime(0.038, now + 0.11);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    src.connect(hp).connect(bp).connect(g).connect(ctx.destination);
+    src.start(now);
+    src.stop(now + dur + 0.02);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Plays a gentle fluttering olive-leaf rustle when touching a studio plant.
+ */
+export function playLeafRustleSound(muted: boolean): boolean {
+  if (muted) return false;
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+
+  try {
+    const now = ctx.currentTime;
+    const bursts = [
+      { offset: 0, dur: 0.24, freqA: 2400, freqB: 1500, amp: 0.055 },
+      { offset: 0.09, dur: 0.28, freqA: 3100, freqB: 1700, amp: 0.042 },
+      { offset: 0.2, dur: 0.22, freqA: 2100, freqB: 1200, amp: 0.028 },
+    ];
+    for (const b of bursts) {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * b.dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.5;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(1.9, now + b.offset);
+      bp.frequency.setValueAtTime(b.freqA, now + b.offset);
+      bp.frequency.exponentialRampToValueAtTime(b.freqB, now + b.offset + b.dur);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now + b.offset);
+      g.gain.exponentialRampToValueAtTime(b.amp, now + b.offset + b.dur * 0.22);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + b.offset + b.dur);
+
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start(now + b.offset);
+      src.stop(now + b.offset + b.dur + 0.02);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Plays a realistic two-stage mechanical rangefinder camera shutter click
+ * with crisp curtain snap and gentle film-advance tick.
+ */
+export function playCameraShutterSound(muted: boolean): boolean {
+  if (muted) return false;
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+
+  try {
+    const now = ctx.currentTime;
+
+    const makeClick = (offset: number, dur: number, freq: number, amp: number, q: number) => {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp((-i / len) * 6);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(q, now + offset);
+      bp.frequency.setValueAtTime(freq, now + offset);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(amp, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start(now + offset);
+      src.stop(now + offset + dur + 0.01);
+    };
+
+    // First shutter curtain snap
+    makeClick(0, 0.045, 2950, 0.24, 1.4);
+    // Tiny low mechanical mirror/body thud
+    const bodyOsc = ctx.createOscillator();
+    bodyOsc.type = 'triangle';
+    bodyOsc.frequency.setValueAtTime(240, now);
+    bodyOsc.frequency.exponentialRampToValueAtTime(75, now + 0.04);
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.11, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+    bodyOsc.connect(bodyGain).connect(ctx.destination);
+    bodyOsc.start(now);
+    bodyOsc.stop(now + 0.055);
+
+    // Second shutter curtain closing click
+    makeClick(0.068, 0.05, 1950, 0.16, 1.8);
+    // Soft metallic advance tick
+    makeClick(0.135, 0.028, 4200, 0.065, 3.2);
     return true;
   } catch {
     return false;
@@ -136,12 +376,13 @@ export function speakGreeting(text: string, lang: 'en' | 'ar', muted: boolean): 
   }
 }
 
-export type ArtworkSoundVariant = 'knowledge' | 'wings';
+export type ArtworkSoundVariant = 'knowledge' | 'wings' | 'verse';
 
 /**
- * Plays a gentle, refined frame-interaction sound when clicking either framed wall artwork:
+ * Plays a gentle, refined frame-interaction sound when clicking any framed wall artwork:
  * - 'knowledge': muted walnut wooden tap + soft contemplative fifth harmonic
  * - 'wings': light wooden tap + airy ascending watercolor-like chord
+ * - 'verse': quiet warm tap + tranquil low-register meditative harmonic
  */
 export function playArtworkFrameSound(
   variant: ArtworkSoundVariant,
@@ -157,8 +398,8 @@ export function playArtworkFrameSound(
     // 1) Delicate wooden frame tap (short resonant body thump)
     const tapOsc = ctx.createOscillator();
     tapOsc.type = 'sine';
-    tapOsc.frequency.setValueAtTime(variant === 'knowledge' ? 210 : 255, now);
-    tapOsc.frequency.exponentialRampToValueAtTime(variant === 'knowledge' ? 92 : 112, now + 0.055);
+    tapOsc.frequency.setValueAtTime(variant === 'knowledge' ? 210 : variant === 'verse' ? 196 : 255, now);
+    tapOsc.frequency.exponentialRampToValueAtTime(variant === 'knowledge' ? 92 : variant === 'verse' ? 84 : 112, now + 0.055);
     const tapGain = ctx.createGain();
     tapGain.gain.setValueAtTime(0.0001, now);
     tapGain.gain.exponentialRampToValueAtTime(0.095, now + 0.005);
@@ -169,7 +410,12 @@ export function playArtworkFrameSound(
     tapOsc.stop(now + 0.085);
 
     // 2) Subtle artistic harmonic shimmer unique to each artwork
-    const notes = variant === 'knowledge' ? [293.66, 440.0] : [329.63, 493.88, 659.25];
+    const notes =
+      variant === 'knowledge'
+        ? [293.66, 440.0]
+        : variant === 'verse'
+          ? [261.63, 392.0, 523.25]
+          : [329.63, 493.88, 659.25];
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       osc.type = 'sine';

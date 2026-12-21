@@ -91,9 +91,9 @@ function QuadraticExplorer({ lang }: { lang: Language }) {
                 y1={10}
                 x2={toSvgX(gx)}
                 y2={250}
-                stroke="#d8ccb4"
-                strokeWidth="0.8"
-                strokeOpacity="0.6"
+                stroke="#2E2E2E"
+                strokeWidth="0.9"
+                strokeOpacity="0.9"
               />
             ))}
             {[-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].map((gy) => (
@@ -103,24 +103,24 @@ function QuadraticExplorer({ lang }: { lang: Language }) {
                 y1={toSvgY(gy)}
                 x2={390}
                 y2={toSvgY(gy)}
-                stroke="#d8ccb4"
-                strokeWidth="0.8"
-                strokeOpacity="0.6"
+                stroke="#2E2E2E"
+                strokeWidth="0.9"
+                strokeOpacity="0.9"
               />
             ))}
             {/* Axes */}
-            <line x1={10} y1={130} x2={390} y2={130} stroke="#1e3246" strokeWidth="1.6" />
-            <line x1={200} y1={10} x2={200} y2={250} stroke="#1e3246" strokeWidth="1.6" />
-            <text x={380} y={122} fontSize="11" fill="#1e3246" fontStyle="italic">
+            <line x1={10} y1={130} x2={390} y2={130} stroke="#8A8A8A" strokeWidth="1.5" />
+            <line x1={200} y1={10} x2={200} y2={250} stroke="#8A8A8A" strokeWidth="1.5" />
+            <text x={380} y={122} fontSize="11" fill="#A8A8A8" fontStyle="italic">
               x
             </text>
-            <text x={208} y={20} fontSize="11" fill="#1e3246" fontStyle="italic">
+            <text x={208} y={20} fontSize="11" fill="#A8A8A8" fontStyle="italic">
               y
             </text>
             {/* Curve */}
             <polyline
               fill="none"
-              stroke="#244032"
+              stroke="#FF8340"
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -136,9 +136,9 @@ function QuadraticExplorer({ lang }: { lang: Language }) {
                   cx={toSvgX(vertexX)}
                   cy={toSvgY(vertexY)}
                   r="5.5"
-                  fill="#b87a2e"
-                  stroke="#f7f3ea"
-                  strokeWidth="2"
+                  fill="#F5F5F5"
+                  stroke="#FF8340"
+                  strokeWidth="2.2"
                 />
               )}
           </svg>
@@ -304,11 +304,11 @@ export function ProfileSectionView({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1619]/50 via-transparent to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171717]/65 via-transparent to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-8 start-5 flex items-center gap-2 border border-white/30 bg-[#0d1519]/78 px-3 py-1 text-[11px] font-medium text-[#f5efe2] sm:start-8"
+            className="pointer-events-none absolute bottom-8 start-5 flex items-center gap-2 border border-[#FF8340]/40 bg-[#171717]/88 px-3 py-1 text-[11px] font-medium text-[#F5F5F5] sm:start-8"
           >
             <span className="tabular-nums ltr-inline">{chapterNum} / 07</span>
             <span aria-hidden="true">·</span>

@@ -37,7 +37,7 @@ export function GameMenuModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c1412]/62 p-4 dark:bg-[#03060a]/82"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/76 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -159,7 +159,7 @@ export function GameMenuModal({
           <button
             type="button"
             onClick={onClose}
-            className="bg-[var(--color-forest)] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--color-paper)] transition-colors hover:bg-[var(--color-forest-deep)]"
+            className="cursor-pointer bg-[#FF8340] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#171717] transition-colors hover:bg-[#ff945b]"
           >
             {t.overlay.close}
           </button>

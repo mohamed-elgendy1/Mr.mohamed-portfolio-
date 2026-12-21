@@ -100,9 +100,9 @@ export function AboutView({
           <div className="relative min-h-[340px] flex-1 overflow-hidden rounded-lg bg-[#121920] shadow-[0_8px_24px_rgba(0,0,0,0.24)]">
             <img
               src={CHARACTER_ARTWORK_PATH}
-              alt="Mohamed Alaa — refined editorial atelier portrait overlooking travertine archways and garden library"
+              alt="Mohamed Alaa — black-and-white studio portrait in a tailored dark suit"
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover object-[50%_20%]"
+              className="h-full w-full object-cover object-[50%_18%]"
             />
           </div>
           <figcaption className="mt-3 flex items-center justify-between gap-2 rounded-md bg-[var(--color-surface)] px-4 py-2.5 text-xs text-[var(--color-ink-muted)]">

@@ -43,7 +43,7 @@ export function EngineeringToolsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0f0e]/78 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/80 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -84,7 +84,7 @@ export function EngineeringToolsModal({
 
         <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-[1.25fr_1fr]">
           {/* Live geometric drafting diagram */}
-          <div className="flex items-center justify-center overflow-hidden rounded-xl border border-[var(--color-paper-edge)] bg-[#f4efe4] p-3 dark:bg-[#152024]">
+          <div className="flex items-center justify-center overflow-hidden rounded-xl border border-[#2E2E2E] bg-[#141414] p-3">
             <svg viewBox="0 0 320 190" className="h-full w-full" role="img" aria-label="Right triangle and circle geometry diagram">
               {/* Subtle drafting grid */}
               {Array.from({ length: 16 }, (_, i) => (
@@ -94,7 +94,7 @@ export function EngineeringToolsModal({
                   y1={0}
                   x2={i * 20}
                   y2={190}
-                  stroke="rgba(70,104,96,0.12)"
+                  stroke="rgba(255,255,255,0.06)"
                   strokeWidth="0.7"
                 />
               ))}
@@ -105,7 +105,7 @@ export function EngineeringToolsModal({
                   y1={i * 20}
                   x2={320}
                   y2={i * 20}
-                  stroke="rgba(70,104,96,0.12)"
+                  stroke="rgba(255,255,255,0.06)"
                   strokeWidth="0.7"
                 />
               ))}
@@ -115,8 +115,9 @@ export function EngineeringToolsModal({
                 cx={cx}
                 cy={cy}
                 r={radiusCm * scale}
-                fill="rgba(180,130,52,0.06)"
-                stroke="#b07d2f"
+                fill="rgba(255,131,64,0.06)"
+                stroke="#FF8340"
+                strokeOpacity="0.65"
                 strokeWidth="1.2"
                 strokeDasharray="4 3"
               />
@@ -124,8 +125,8 @@ export function EngineeringToolsModal({
               {/* Right triangle fill */}
               <polygon
                 points={`${cx},${cy} ${px},${cy} ${px},${py}`}
-                fill="rgba(36,64,50,0.14)"
-                stroke="#244032"
+                fill="rgba(255,131,64,0.14)"
+                stroke="#F5F5F5"
                 strokeWidth="2"
                 strokeLinejoin="round"
               />
@@ -134,7 +135,7 @@ export function EngineeringToolsModal({
               <polyline
                 points={`${px - 8},${cy} ${px - 8},${cy - 8} ${px},${cy - 8}`}
                 fill="none"
-                stroke="#b07d2f"
+                stroke="#FF8340"
                 strokeWidth="1.4"
               />
 
@@ -144,20 +145,20 @@ export function EngineeringToolsModal({
                   cy - 22 * Math.sin(rad)
                 }`}
                 fill="none"
-                stroke="#b24b32"
-                strokeWidth="1.6"
+                stroke="#FF8340"
+                strokeWidth="1.8"
               />
 
-              <circle cx={cx} cy={cy} r="3.2" fill="#244032" />
-              <circle cx={px} cy={py} r="3.2" fill="#b07d2f" />
+              <circle cx={cx} cy={cy} r="3.2" fill="#F5F5F5" />
+              <circle cx={px} cy={py} r="3.2" fill="#FF8340" />
 
               <text
                 x={(cx + px) / 2}
                 y={cy + 16}
                 textAnchor="middle"
                 fontSize="10"
-                fill="#244032"
-                fontFamily="Lora, Georgia, serif"
+                fill="#A8A8A8"
+                fontFamily="Outfit, sans-serif"
               >
                 adj = {adj}
               </text>
@@ -165,8 +166,8 @@ export function EngineeringToolsModal({
                 x={px + 8}
                 y={(cy + py) / 2}
                 fontSize="10"
-                fill="#244032"
-                fontFamily="Lora, Georgia, serif"
+                fill="#A8A8A8"
+                fontFamily="Outfit, sans-serif"
               >
                 opp = {opp}
               </text>
@@ -175,8 +176,8 @@ export function EngineeringToolsModal({
                 y={cy - 10}
                 fontSize="10"
                 fontWeight="600"
-                fill="#b24b32"
-                fontFamily="Lora, Georgia, serif"
+                fill="#FF8340"
+                fontFamily="Outfit, sans-serif"
               >
                 {angleDeg}°
               </text>

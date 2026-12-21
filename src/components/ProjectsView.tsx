@@ -85,11 +85,11 @@ export function ProjectsView({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1619]/48 via-transparent to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171717]/65 via-transparent to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-8 start-5 flex items-center gap-2 border border-white/30 bg-[#0d1519]/78 px-3 py-1 text-[11px] font-medium text-[#f5efe2] sm:start-8"
+            className="pointer-events-none absolute bottom-8 start-5 flex items-center gap-2 border border-[#FF8340]/40 bg-[#171717]/88 px-3 py-1 text-[11px] font-medium text-[#F5F5F5] sm:start-8"
           >
             <span className="tabular-nums ltr-inline">05 / 07</span>
             <span aria-hidden="true">·</span>
@@ -191,7 +191,7 @@ export function ProjectsView({
           </div>
 
           {draftError && (
-            <p role="alert" className="mt-3 text-xs font-medium text-[#8b2c2c]">
+            <p role="alert" className="mt-3 text-xs font-medium text-[#ff8b8b]">
               {draftError}
             </p>
           )}

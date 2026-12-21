@@ -7,6 +7,7 @@ import { EngineeringToolsModal } from './components/EngineeringToolsModal';
 import { InteractiveBookModal, type BookVariant } from './components/InteractiveBookModal';
 import { InternalMenuDrawer } from './components/InternalMenuDrawer';
 import { LampControlModal } from './components/LampControlModal';
+import { NewspaperModal } from './components/NewspaperModal';
 import { ObjectOverlay } from './components/ObjectOverlay';
 import {
   ChalkboardModal,
@@ -49,6 +50,7 @@ const LANG_STORAGE_KEY = 'eduverse_lang_v1';
 const THEME_STORAGE_KEY = 'eduverse_theme_v1';
 const SOUND_STORAGE_KEY = 'eduverse_sound_muted_v1';
 const LAMP_STORAGE_KEY = 'eduverse_tech_lamp_on_v1';
+const HUB_LAMP_STORAGE_KEY = 'eduverse_hub_lamp_on_v1';
 
 /**
  * Single discriminated-union modal state guarantees two interactive object windows
@@ -65,6 +67,7 @@ type ActiveModal =
   | { kind: 'gallery' }
   | { kind: 'drawer' }
   | { kind: 'lamp' }
+  | { kind: 'newspaper' }
   | { kind: 'artwork'; variant: ArtworkSoundVariant }
   | { kind: 'computer' }
   | { kind: 'book'; variant: BookVariant }
@@ -97,6 +100,11 @@ export default function App() {
     const saved = window.localStorage.getItem(LAMP_STORAGE_KEY);
     return saved === null ? true : saved === '1';
   });
+  const [hubLampOn, setHubLampOn] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = window.localStorage.getItem(HUB_LAMP_STORAGE_KEY);
+    return saved === null ? true : saved === '1';
+  });
   const [hasEnteredTour, setHasEnteredTour] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     const params = new URLSearchParams(window.location.search);
@@ -119,6 +127,14 @@ export default function App() {
       // Ignore storage errors
     }
   }, [techLampOn]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(HUB_LAMP_STORAGE_KEY, hubLampOn ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [hubLampOn]);
 
   // Sync HTML lang and RTL direction cleanly across external entrance and internal world
   useEffect(() => {
@@ -253,14 +269,26 @@ export default function App() {
       case 'lamp':
         setActiveModal({ kind: 'lamp' });
         break;
+      case 'hub-lamp':
+        setHubLampOn((prev) => !prev);
+        break;
+      case 'newspaper':
+        setActiveModal({ kind: 'newspaper' });
+        break;
+      case 'entrance-door':
+        handleReturnEntrance();
+        break;
       case 'artwork-knowledge':
         setActiveModal({ kind: 'artwork', variant: 'knowledge' });
         break;
       case 'artwork-wings':
         setActiveModal({ kind: 'artwork', variant: 'wings' });
         break;
+      case 'artwork-verse':
+        setActiveModal({ kind: 'artwork', variant: 'verse' });
+        break;
       case 'cat':
-        // Handled inline on the world canvas with instant meow sound & animation
+        // Handled inline on the world canvas with progressive wake stages & soft meow
         break;
       default:
         if (station.id === 'hub-about' || station.objectId === 'character') {
@@ -479,8 +507,12 @@ export default function App() {
               roomRequest={roomRequest}
               soundMuted={soundMuted}
               techLampOn={techLampOn}
+              hubLampOn={hubLampOn}
               onToggleSound={() => setSoundMuted((prev) => !prev)}
+              onToggleHubLamp={() => setHubLampOn((prev) => !prev)}
               onOpenLampModal={() => setActiveModal({ kind: 'lamp' })}
+              onOpenNewspaper={() => setActiveModal({ kind: 'newspaper' })}
+              onReturnEntrance={handleReturnEntrance}
               onOpenAboutMe={() => {
                 setActiveModal({ kind: 'none' });
                 setActiveView('about');
@@ -676,6 +708,7 @@ export default function App() {
       {activeModal.kind === 'gallery' && (
         <GalleryViewerModal
           lang={lang}
+          soundMuted={soundMuted}
           onClose={() => setActiveModal({ kind: 'none' })}
           onOpenDesignGallery={() => handleNavigate('design-gallery')}
         />
@@ -705,6 +738,14 @@ export default function App() {
         <ArtworkFrameModal
           variant={activeModal.variant}
           lang={lang}
+          isDark={isDark}
+          soundMuted={soundMuted}
+          onClose={() => setActiveModal({ kind: 'none' })}
+        />
+      )}
+
+      {activeModal.kind === 'newspaper' && (
+        <NewspaperModal
           isDark={isDark}
           soundMuted={soundMuted}
           onClose={() => setActiveModal({ kind: 'none' })}

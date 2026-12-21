@@ -69,13 +69,13 @@ export function AnalogWallClock({
       }
       className="block drop-shadow-[0_4px_12px_rgba(0,0,0,0.28)]"
     >
-      {/* Brass bezel ring */}
+      {/* Charcoal & warm brass bezel ring */}
       <circle
         cx="50"
         cy="50"
         r="46"
-        fill={isDark ? '#1a2436' : '#fbf6ea'}
-        stroke={isDark ? '#d9b26a' : '#8d6428'}
+        fill="#1F1F1F"
+        stroke={isDark ? '#FF8340' : '#d69952'}
         strokeWidth="4.5"
       />
       <circle
@@ -83,7 +83,7 @@ export function AnalogWallClock({
         cy="50"
         r="42"
         fill="none"
-        stroke={isDark ? 'rgba(241,199,122,0.35)' : 'rgba(92,70,42,0.28)'}
+        stroke="rgba(255,131,64,0.28)"
         strokeWidth="1"
       />
 
@@ -95,7 +95,7 @@ export function AnalogWallClock({
           y1={tk.y1}
           x2={tk.x2}
           y2={tk.y2}
-          stroke={isDark ? '#f1e3c4' : '#2d241a'}
+          stroke={tk.isQuarter ? '#F5F5F5' : '#8A8A8A'}
           strokeWidth={tk.isQuarter ? 2.8 : 1.5}
           strokeLinecap="round"
         />
@@ -108,7 +108,7 @@ export function AnalogWallClock({
           y1="55"
           x2="50"
           y2="27"
-          stroke={isDark ? '#f5ebd6' : '#211b14'}
+          stroke="#F5F5F5"
           strokeWidth="4"
           strokeLinecap="round"
         />
@@ -121,27 +121,27 @@ export function AnalogWallClock({
           y1="56"
           x2="50"
           y2="18"
-          stroke={isDark ? '#e8d7b2' : '#352b20'}
+          stroke="#D4D4D4"
           strokeWidth="2.8"
           strokeLinecap="round"
         />
       </g>
 
-      {/* Smooth brass/vermilion second hand */}
+      {/* Smooth accent second hand */}
       <g transform={`rotate(${secondDeg} 50 50)`}>
         <line
           x1="50"
           y1="60"
           x2="50"
           y2="14"
-          stroke={isDark ? '#f3b75c' : '#b24b32'}
-          strokeWidth="1.4"
+          stroke="#FF8340"
+          strokeWidth="1.5"
           strokeLinecap="round"
         />
       </g>
 
       {/* Center cap */}
-      <circle cx="50" cy="50" r="3.4" fill={isDark ? '#f3b75c' : '#8d6428'} />
+      <circle cx="50" cy="50" r="3.4" fill="#FF8340" />
     </svg>
   );
 
@@ -220,7 +220,7 @@ export function InteractiveCalendarModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c1412]/76 p-3 sm:p-4 dark:bg-[#03060a]/88"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/80 p-3 sm:p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -242,13 +242,13 @@ export function InteractiveCalendarModal({
           {Array.from({ length: 7 }).map((_, i) => (
             <span
               key={i}
-              className="h-6 w-2.5 rounded-full border border-[#3a2814]/70 bg-gradient-to-b from-[#efd089] via-[#c3923e] to-[#7d5620] shadow-sm"
+              className="h-6 w-2.5 rounded-full border border-[#171717]/80 bg-gradient-to-b from-[#ffb385] via-[#FF8340] to-[#9b4719] shadow-sm"
             />
           ))}
         </div>
 
-        {/* Stacked paper bottom edge layers for physical tent-calendar thickness */}
-        <div className="relative rounded-2xl border border-[var(--color-paper-edge)] bg-[var(--color-surface)] shadow-[0_24px_60px_-20px_rgba(10,14,12,0.52),0_5px_0_-1px_#e4dac6,0_6px_0_-1px_rgba(70,52,32,0.28),0_10px_0_-2px_#d8ccb3,0_11px_0_-2px_rgba(70,52,32,0.26)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7),0_5px_0_-1px_#263042,0_10px_0_-2px_#1d2534] overflow-hidden">
+        {/* Stacked card bottom edge layers for physical desk-calendar thickness */}
+        <div className="relative overflow-hidden rounded-2xl border border-[#2E2E2E] bg-[#1F1F1F] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.78),0_5px_0_-1px_#262626,0_6px_0_-1px_rgba(0,0,0,0.5),0_10px_0_-2px_#1c1c1c,0_11px_0_-2px_rgba(0,0,0,0.5)]">
           {/* Top brass-pinned desk calendar header with live clock */}
           <div className="flex items-center justify-between gap-3 border-b border-[var(--color-paper-edge)] bg-[var(--color-paper-warm)] px-5 pt-5 pb-3.5 sm:px-6">
             <div className="flex items-center gap-3">
@@ -367,7 +367,7 @@ export function InteractiveCalendarModal({
                     aria-current={cell.isToday ? 'date' : undefined}
                     className={`flex h-9 cursor-pointer items-center justify-center rounded-lg text-[13px] tabular-nums transition-colors sm:h-10 sm:text-sm ${
                       cell.isToday
-                        ? 'bg-[var(--color-amber)] font-bold text-[#19130a] shadow-sm'
+                        ? 'bg-[#FF8340] font-bold text-[#171717] shadow-sm'
                         : isSelected
                           ? 'border border-[var(--color-forest)] bg-[var(--color-sage-mist)] font-semibold text-[var(--color-forest)]'
                           : cell.inCurrentMonth
@@ -382,17 +382,6 @@ export function InteractiveCalendarModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--color-paper-edge)] bg-[var(--color-paper-warm)]/60 px-5 py-3 text-[11px] text-[var(--color-ink-muted)] sm:px-6">
-            <span>
-              {lang === 'ar'
-                ? 'مضبوط تلقائياً على التوقيت المحلي لجهازك'
-                : 'Synced to your device local time'}
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-forest)]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-amber)]" aria-hidden="true" />
-              {lang === 'ar' ? 'اليوم' : 'Today'}
-            </span>
-          </div>
         </div>
       </div>
     </div>

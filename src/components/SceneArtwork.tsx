@@ -193,7 +193,7 @@ export function SceneArtwork({
         <div
           ref={scrollFrameRef}
           dir="ltr"
-          className="w-full overflow-x-auto overflow-y-hidden rounded-md bg-[#121920] shadow-[0_12px_30px_rgba(0,0,0,0.25)] [scrollbar-width:thin] sm:rounded-lg"
+          className="w-full overflow-x-auto overflow-y-hidden rounded-md bg-[#171717] shadow-[0_12px_30px_rgba(0,0,0,0.25)] [scrollbar-width:thin] sm:rounded-lg"
         >
           <div
             style={
@@ -209,7 +209,7 @@ export function SceneArtwork({
                     opacity: 1,
                   }
             }
-            className="relative aspect-[16/9] w-[760px] max-w-none shrink-0 overflow-hidden bg-[#121920] transition-[transform,opacity] duration-300 ease-out sm:w-full"
+            className="relative aspect-[16/9] w-[760px] max-w-none shrink-0 overflow-hidden bg-[#171717] transition-[transform,opacity] duration-300 ease-out sm:w-full"
           >
           {/* Daylight architectural atelier layer */}
           <img
@@ -249,15 +249,15 @@ export function SceneArtwork({
                 width: HOTSPOTS[hintedId].ringSize,
                 aspectRatio: '1 / 1',
               }}
-              className="radar-ring pointer-events-none absolute z-10 flex items-center justify-center rounded-full border border-[#f2d699]/90 shadow-[0_0_24px_rgba(216,178,114,0.45)]"
+              className="radar-ring pointer-events-none absolute z-10 flex items-center justify-center rounded-full border border-[#FF8340]/90 shadow-[0_0_24px_rgba(255,131,64,0.45)]"
             >
-              <span className="h-3/4 w-3/4 rounded-full border border-dashed border-[#f2d699]/65" />
-              <span className="absolute h-2 w-2 rounded-full bg-[#f5dfa9] shadow-[0_0_12px_rgba(245,223,169,0.95)]" />
+              <span className="h-3/4 w-3/4 rounded-full border border-dashed border-[#FF8340]/65" />
+              <span className="absolute h-2 w-2 rounded-full bg-[#FF8340] shadow-[0_0_12px_rgba(255,131,64,0.95)]" />
               <span
                 dir={isRtl ? 'rtl' : 'ltr'}
-                className="absolute bottom-full left-1/2 mb-3 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap border border-[#e2d4b4]/75 bg-[#0f171e]/88 px-3 py-1.5 text-[11px] font-medium tracking-wide text-[#f6efe0] shadow-xl"
+                className="absolute bottom-full left-1/2 mb-3 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap border border-[#FF8340]/60 bg-[#171717]/92 px-3 py-1.5 text-[11px] font-medium tracking-wide text-[#F5F5F5] shadow-xl"
               >
-                <span className="font-display text-[#d8b272] tabular-nums ltr-inline">
+                <span className="font-display text-[#FF8340] tabular-nums ltr-inline">
                   {STUDIO_OBJECT_INDEX[hintedId]}
                 </span>
                 <span className="h-2.5 w-px bg-white/25" />
@@ -299,25 +299,25 @@ export function SceneArtwork({
                 {/* Four ultra-crisp L-shaped viewfinder corner brackets (no box-shadow so sides stay open) */}
                 <span
                   aria-hidden="true"
-                  className="reticle-corner reticle-tl pointer-events-none absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[#f4dfb1]"
+                  className="reticle-corner reticle-tl pointer-events-none absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[#FF8340]"
                 />
                 <span
                   aria-hidden="true"
-                  className="reticle-corner reticle-tr pointer-events-none absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-[#f4dfb1]"
+                  className="reticle-corner reticle-tr pointer-events-none absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-[#FF8340]"
                 />
                 <span
                   aria-hidden="true"
-                  className="reticle-corner reticle-bl pointer-events-none absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-[#f4dfb1]"
+                  className="reticle-corner reticle-bl pointer-events-none absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-[#FF8340]"
                 />
                 <span
                   aria-hidden="true"
-                  className="reticle-corner reticle-br pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-[#f4dfb1]"
+                  className="reticle-corner reticle-br pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-[#FF8340]"
                 />
 
                 {/* Editorial floating callout label with index numeral and crisp arrow */}
                 <span
                   dir={isRtl ? 'rtl' : 'ltr'}
-                  className={`pointer-events-none absolute left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap border border-white/25 bg-[#0e151b]/90 px-3.5 py-2 text-xs font-medium text-[#f7f4ed] shadow-[0_14px_32px_rgba(0,0,0,0.38)] transition-all duration-200 dark:border-[#d8b272]/45 ${
+                  className={`pointer-events-none absolute left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap border border-[#FF8340]/45 bg-[#171717]/92 px-3.5 py-2 text-xs font-medium text-[#F5F5F5] shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 ${
                     box.tooltipSide === 'bottom'
                       ? isHovered
                         ? 'bottom-0 translate-y-[calc(100%+10px)] opacity-100'
@@ -327,12 +327,12 @@ export function SceneArtwork({
                         : 'top-0 -translate-y-[calc(100%+4px)] opacity-0'
                   }`}
                 >
-                  <span className="font-display text-[11px] font-semibold tracking-wider text-[#d8b272] tabular-nums ltr-inline">
+                  <span className="font-display text-[11px] font-semibold tracking-wider text-[#FF8340] tabular-nums ltr-inline">
                     {box.index}
                   </span>
                   <span className="h-3 w-px bg-white/20" />
                   <span>{label}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#d8b272]" aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#FF8340]" aria-hidden="true" />
                 </span>
               </button>
             );

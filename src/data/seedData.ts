@@ -1,6 +1,6 @@
 import type { PortfolioDataset } from '../types/portfolio';
 
-export const CHARACTER_ARTWORK_PATH = '/src/assets/images/mohamed_portrait_v3_1797845396319.jpg';
+export const CHARACTER_ARTWORK_PATH = '/src/assets/images/mohamed_bw_v2_tight_1797884724437.jpg';
 
 export const INITIAL_PORTFOLIO_DATA: PortfolioDataset = {
   version: 1,

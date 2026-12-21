@@ -281,7 +281,7 @@ export function InteractiveBookModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0f0e]/80 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/82 p-3 sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -295,11 +295,11 @@ export function InteractiveBookModal({
         className="animate-overlay-rise relative flex max-h-[92vh] w-full max-w-[960px] flex-col items-center"
       >
         {/* Top quiet book bar */}
-        <div className="mb-3 flex w-full items-center justify-between gap-3 text-[#f6efe0]">
+        <div className="mb-3 flex w-full items-center justify-between gap-3 text-[#F5F5F5]">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-4.5 w-4.5 text-[#f0c775]" aria-hidden="true" />
+            <BookOpen className="h-4.5 w-4.5 text-[#FF8340]" aria-hidden="true" />
             <span className="font-display text-sm font-semibold sm:text-base">{bookTitle}</span>
-            <span className="text-xs text-[#d6cdb9]">
+            <span className="text-xs text-[#8A8A8A]">
               · {lang === 'ar' ? `الصفحتان ${leftPageNum}–${rightPageNum}` : `Pages ${leftPageNum}–${rightPageNum}`}
             </span>
           </div>
@@ -309,7 +309,7 @@ export function InteractiveBookModal({
               <button
                 type="button"
                 onClick={onExploreSection}
-                className="cursor-pointer rounded-lg border border-[#f0c775]/45 bg-[#1b2b25]/85 px-3 py-1.5 text-xs font-semibold text-[#f8dfb0] transition-colors hover:bg-[#233a31]"
+                className="cursor-pointer rounded-lg border border-[#FF8340]/45 bg-[#1F1F1F] px-3 py-1.5 text-xs font-semibold text-[#FF8340] transition-colors hover:bg-[#2a2a2a]"
               >
                 {lang === 'ar' ? 'فتح القسم الكامل' : 'Open full section'}
               </button>
@@ -318,7 +318,7 @@ export function InteractiveBookModal({
               type="button"
               onClick={onClose}
               aria-label={lang === 'ar' ? 'إغلاق الكتاب' : 'Close book'}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/25 bg-black/40 text-white transition-colors hover:bg-black/65"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#2E2E2E] bg-[#1F1F1F] text-[#F5F5F5] transition-colors hover:border-[#FF8340]/50"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -456,7 +456,7 @@ export function InteractiveBookModal({
             disabled={spreadIndex === 0}
             onClick={() => triggerTurn('prev')}
             data-testid="book-prev-page"
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#f0c775]/40 bg-[#1a2220]/90 px-4 py-2 text-xs font-semibold text-[#f7eedc] transition-colors hover:bg-[#24312d] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#2E2E2E] bg-[#1F1F1F] px-4 py-2 text-xs font-semibold text-[#F5F5F5] transition-colors hover:border-[#FF8340]/60 hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isRtl ? (
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -466,7 +466,7 @@ export function InteractiveBookModal({
             <span>{lang === 'ar' ? 'الصفحة السابقة' : 'Previous Page'}</span>
           </button>
 
-          <span className="text-xs font-medium text-[#e4dccb] tabular-nums">
+          <span className="text-xs font-medium text-[#A8A8A8] tabular-nums">
             {spreadIndex + 1} / {spreads.length}
           </span>
 
@@ -475,7 +475,7 @@ export function InteractiveBookModal({
             disabled={spreadIndex === spreads.length - 1}
             onClick={() => triggerTurn('next')}
             data-testid="book-next-page"
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#f0c775]/40 bg-[#1a2220]/90 px-4 py-2 text-xs font-semibold text-[#f7eedc] transition-colors hover:bg-[#24312d] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#2E2E2E] bg-[#1F1F1F] px-4 py-2 text-xs font-semibold text-[#F5F5F5] transition-colors hover:border-[#FF8340]/60 hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span>{lang === 'ar' ? 'الصفحة التالية' : 'Next Page'}</span>
             {isRtl ? (

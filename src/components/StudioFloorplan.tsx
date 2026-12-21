@@ -93,17 +93,16 @@ const VALID_CORRIDORS: CorridorLink[] = [
 export function StudioFloorplan({
   activeRoom,
   lang,
-  isDark,
+  isDark: _isDark,
   onSelectRoom,
 }: StudioFloorplanProps) {
   const isRtl = lang === 'ar';
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const surfaceCls = isDark
-    ? 'border-[#e4ba6c]/32 bg-[#0b1322]/90 text-[#f3e6cb] shadow-[0_14px_34px_rgba(0,0,0,0.5)]'
-    : 'border-[#5e4e38]/28 bg-[#f6f1e6]/92 text-[#1e1b16] shadow-[0_10px_28px_rgba(28,22,14,0.16)]';
+  const surfaceCls =
+    'border-[#2E2E2E] bg-[#171717]/94 text-[#F5F5F5] shadow-[0_14px_34px_rgba(0,0,0,0.55)]';
 
-  const subtleTextCls = isDark ? 'text-[#b7c4da]' : 'text-[#635847]';
+  const subtleTextCls = 'text-[#8A8A8A]';
 
   const renderMapBody = (compact = false) => (
     <div className="flex flex-col gap-1.5">
@@ -114,12 +113,10 @@ export function StudioFloorplan({
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <Compass
-            className={`h-3.5 w-3.5 shrink-0 ${
-              isDark ? 'text-[#f0c674]' : 'text-[#8c6122]'
-            }`}
+            className="h-3.5 w-3.5 shrink-0 text-[#FF8340]"
             aria-hidden="true"
           />
-          <span className="truncate text-[11px] font-semibold leading-none tracking-[0.01em]">
+          <span className="truncate text-[11px] font-semibold leading-none tracking-[0.01em] text-[#F5F5F5]">
             {SIM_ROOMS[activeRoom].name[lang]}
           </span>
         </div>
@@ -128,11 +125,7 @@ export function StudioFloorplan({
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label={lang === 'ar' ? 'إغلاق الخريطة' : 'Close map'}
-            className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors ${
-              isDark
-                ? 'text-[#b7c4da] hover:bg-white/10 hover:text-white'
-                : 'text-[#635847] hover:bg-black/5 hover:text-black'
-            }`}
+            className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#8A8A8A] transition-colors hover:bg-white/10 hover:text-[#F5F5F5]"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -162,7 +155,7 @@ export function StudioFloorplan({
             <path
               d="M 12 0 L 0 0 0 12"
               fill="none"
-              stroke={isDark ? 'rgba(180,200,235,0.06)' : 'rgba(90,74,50,0.07)'}
+              stroke="rgba(245,245,245,0.05)"
               strokeWidth="0.7"
             />
           </pattern>
@@ -174,7 +167,7 @@ export function StudioFloorplan({
           height="134"
           rx="8"
           fill="url(#floorplan-grid)"
-          stroke={isDark ? 'rgba(228,186,108,0.16)' : 'rgba(94,78,56,0.14)'}
+          stroke="rgba(46,46,46,0.9)"
           strokeWidth="1"
         />
 
@@ -183,12 +176,8 @@ export function StudioFloorplan({
           const isReachableNow =
             activeRoom === link.from || activeRoom === link.to;
           const stroke = isReachableNow
-            ? isDark
-              ? '#f1c77a'
-              : '#9a6b24'
-            : isDark
-              ? 'rgba(155,175,210,0.38)'
-              : 'rgba(96,82,62,0.35)';
+            ? '#FF8340'
+            : 'rgba(138,138,138,0.35)';
           return (
             <g key={`${link.from}-${link.to}`}>
               <path
@@ -205,15 +194,7 @@ export function StudioFloorplan({
                 width={link.doorTickW}
                 height={link.doorTickH}
                 rx="1.2"
-                fill={
-                  isReachableNow
-                    ? isDark
-                      ? '#ffd98e'
-                      : '#b77f28'
-                    : isDark
-                      ? '#2b3952'
-                      : '#cfc3ae'
-                }
+                fill={isReachableNow ? '#FF8340' : '#2E2E2E'}
               />
             </g>
           );
@@ -227,40 +208,22 @@ export function StudioFloorplan({
           const roomData = SIM_ROOMS[room.id];
 
           const fill = isActive
-            ? isDark
-              ? 'rgba(241,199,122,0.24)'
-              : 'rgba(185,134,48,0.22)'
+            ? 'rgba(255,131,64,0.22)'
             : isDirectNeighbor
-              ? isDark
-                ? 'rgba(29,43,69,0.92)'
-                : 'rgba(255,250,240,0.96)'
-              : isDark
-                ? 'rgba(18,26,42,0.72)'
-                : 'rgba(237,230,217,0.76)';
+              ? '#1F1F1F'
+              : 'rgba(23,23,23,0.8)';
 
           const stroke = isActive
-            ? isDark
-              ? '#ffd888'
-              : '#8d5f1c'
+            ? '#FF8340'
             : isDirectNeighbor
-              ? isDark
-                ? 'rgba(241,199,122,0.62)'
-                : 'rgba(141,95,28,0.58)'
-              : isDark
-                ? 'rgba(130,152,190,0.34)'
-                : 'rgba(104,89,68,0.32)';
+              ? 'rgba(255,131,64,0.52)'
+              : '#2E2E2E';
 
           const textColor = isActive
-            ? isDark
-              ? '#fff1ce'
-              : '#1b150e'
+            ? '#F5F5F5'
             : isDirectNeighbor
-              ? isDark
-                ? '#e3ebf8'
-                : '#2c251c'
-              : isDark
-                ? '#95a5c2'
-                : '#6c6050';
+              ? '#E5E5E5'
+              : '#8A8A8A';
 
           return (
             <g
@@ -301,7 +264,7 @@ export function StudioFloorplan({
                   width="28"
                   height="6"
                   rx="2.5"
-                  fill={isDark ? 'rgba(142,175,152,0.55)' : 'rgba(92,124,102,0.45)'}
+                  fill="rgba(245,245,245,0.26)"
                 />
               )}
 
@@ -313,15 +276,15 @@ export function StudioFloorplan({
                     cy={room.pinY}
                     r="6"
                     fill="none"
-                    stroke={isDark ? '#ffd98e' : '#9a6b24'}
+                    stroke="#FF8340"
                     strokeWidth="1.2"
-                    opacity="0.55"
+                    opacity="0.6"
                   />
                   <circle
                     cx={room.pinX}
                     cy={room.pinY}
                     r="3"
-                    fill={isDark ? '#ffe3a3' : '#8f601d'}
+                    fill="#FF8340"
                   />
                 </g>
               )}
@@ -332,7 +295,7 @@ export function StudioFloorplan({
                   cx={room.pinX}
                   cy={room.pinY}
                   r="2.1"
-                  fill={isDark ? 'rgba(241,199,122,0.68)' : 'rgba(141,95,28,0.55)'}
+                  fill="rgba(255,131,64,0.7)"
                 />
               )}
 
@@ -347,7 +310,7 @@ export function StudioFloorplan({
                   fontFamily:
                     lang === 'ar'
                       ? 'Cairo, system-ui, sans-serif'
-                      : 'Lora, Georgia, serif',
+                      : 'Outfit, Plus Jakarta Sans, sans-serif',
                 }}
               >
                 {roomData.shortName[lang]}

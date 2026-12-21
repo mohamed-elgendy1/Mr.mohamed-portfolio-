@@ -58,7 +58,7 @@ export function ObjectOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c1412]/72 p-3 sm:p-5 dark:bg-[#03060a]/88"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/78 p-3 sm:p-5 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -152,11 +152,11 @@ export function ObjectOverlay({
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1316]/45 via-transparent to-transparent"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171717]/65 via-transparent to-transparent"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-6 start-4 border border-white/30 bg-[#0d1519]/78 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-[#f5efe2] ltr-inline sm:start-6"
+              className="pointer-events-none absolute bottom-6 start-4 border border-[#FF8340]/40 bg-[#171717]/88 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-[#F5F5F5] ltr-inline sm:start-6"
             >
               {chapterNum} / 07
             </div>

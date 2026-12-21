@@ -38,9 +38,14 @@ export type StationInteractionKind =
   | 'drawer'
   | 'cat'
   | 'lamp'
+  | 'hub-lamp'
+  | 'newspaper'
+  | 'entrance-door'
   | 'clock'
+  | 'plant'
   | 'artwork-knowledge'
-  | 'artwork-wings';
+  | 'artwork-wings'
+  | 'artwork-verse';
 
 export interface RoomStation {
   id: string;
@@ -101,9 +106,9 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
       ar: 'الصالة',
     },
     doorToHubWall: null,
-    image: '/src/assets/images/studio_hub_v4_1797846779267.jpg',
-    nightImage: '/src/assets/images/studio_hub_v4_1797846779267.jpg',
-    alt: 'Refined hand-painted architectural studio lounge with coffered walnut ceiling, recessed cream wainscoting, herringbone oak floor, olive tree, brass arched floor lamp, sage linen sofa where Mohamed Alaa sketches beside a Turkish tea glass and green journal, live brass analog wall clock centered above, and four framed doorways to Math, Design, Library, and Tech wings',
+    image: '/src/assets/images/hub_day_seated_v12_1797886785502.jpg',
+    nightImage: '/src/assets/images/hub_day_seated_v12_1797886785502.jpg',
+    alt: 'Luminous hand-inked watercolor studio lounge with traditional Egyptian white plaster gypsum ceiling, central rosette, brass and frosted-glass pendant ceiling lamp, closed walnut entrance door, closed wooden shoe cabinet with key tray, olive tree, sage green linen sofa with neatly folded traditional prayer rug, Mohamed Alaa sketching, round X-leg coffee table with tea glass, small dessert plate, and folded newspaper, gallery wall with watercolor shoreline verse frame, birds-head murmuration sunset print, original sad boy winged shadow painting, painted antique-brass analog wall clock, and doorways to Design, Library, and Tech wings',
     doors: [
       {
         id: 'hub-to-math',
@@ -120,16 +125,16 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         wall: 'north',
         x: 29.5,
         y: 49,
-        hitbox: { left: 23, top: 26, width: 13.5, height: 47 },
+        hitbox: { left: 22.8, top: 25.5, width: 13.5, height: 47 },
         label: { en: 'Design Gallery', ar: 'معرض التصميم' },
       },
       {
         id: 'hub-to-library',
         targetRoom: 'library',
         wall: 'north',
-        x: 70.5,
+        x: 70.7,
         y: 49,
-        hitbox: { left: 64, top: 26, width: 13.5, height: 47 },
+        hitbox: { left: 64.0, top: 25.5, width: 13.5, height: 47 },
         label: { en: 'Library & Archive', ar: 'المكتبة والأرشيف' },
       },
       {
@@ -138,40 +143,70 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         wall: 'east',
         x: 92.5,
         y: 50,
-        hitbox: { left: 85.5, top: 14, width: 14, height: 74 },
+        hitbox: { left: 85.5, top: 14.0, width: 14.0, height: 73.0 },
         label: { en: 'Tech & AI Studio', ar: 'استوديو التقنية' },
       },
     ],
     stations: [
       {
+        id: 'hub-entrance-door',
+        objectId: 'character',
+        interaction: 'entrance-door',
+        x: 8.6,
+        y: 50.0,
+        hitbox: { left: 2.5, top: 14.0, width: 12.2, height: 71.0 },
+        label: { en: 'Apartment Entrance', ar: 'باب الشقة · العودة للخارج' },
+      },
+      {
         id: 'hub-wall-clock',
         objectId: 'math-book',
         interaction: 'clock',
-        x: 49.5,
-        y: 22.8,
-        hitbox: { left: 44.5, top: 13.8, width: 10, height: 18 },
+        x: 42.22,
+        y: 37.17,
+        hitbox: { left: 37.5, top: 28.8, width: 9.5, height: 16.8 },
         label: { en: 'Brass Wall Clock', ar: 'ساعة الحائط النحاسية' },
+      },
+      {
+        id: 'hub-verse-frame',
+        objectId: 'drawing-tools',
+        interaction: 'artwork-verse',
+        x: 54.5,
+        y: 31.2,
+        hitbox: { left: 51.3, top: 25.5, width: 6.4, height: 11.4 },
+        label: {
+          en: 'Surah Al-Qamar · 54:10',
+          ar: 'فَدَعَا رَبَّهُ أَنِّي مَغْلُوبٌ فَانْتَصِرْ',
+        },
       },
       {
         id: 'hub-wings-frame',
         objectId: 'drawing-tools',
         interaction: 'artwork-wings',
-        x: 59.1,
-        y: 23.6,
-        hitbox: { left: 54.4, top: 13.2, width: 9.4, height: 21.0 },
+        x: 63.6,
+        y: 38.0,
+        hitbox: { left: 59.3, top: 25.5, width: 8.8, height: 25.0 },
         label: {
           en: 'If the world refuses to give you wings, grow your own.',
           ar: 'لوحة الأجنحة والظل',
         },
       },
       {
-        id: 'hub-sketchbook',
-        objectId: 'math-book',
-        interaction: 'book-studio',
-        x: 58.6,
-        y: 84.5,
-        hitbox: { left: 52, top: 78, width: 13, height: 13 },
-        label: { en: 'Open Journal', ar: 'فتح الدفتر' },
+        id: 'hub-ceiling-lamp',
+        objectId: 'laptop',
+        interaction: 'hub-lamp',
+        x: 49.4,
+        y: 26.5,
+        hitbox: { left: 45.8, top: 18.0, width: 7.4, height: 16.5 },
+        label: { en: 'Ceiling Lamp (ON / OFF)', ar: 'مصباح السقف (تشغيل / إيقاف)' },
+      },
+      {
+        id: 'hub-newspaper',
+        objectId: 'documents',
+        interaction: 'newspaper',
+        x: 60.5,
+        y: 83.2,
+        hitbox: { left: 55.2, top: 78.6, width: 10.6, height: 9.2 },
+        label: { en: 'The Morning Folio', ar: 'الجريدة التفاعلية' },
       },
       {
         id: 'hub-cat',
@@ -179,21 +214,30 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         interaction: 'cat',
         x: 24.4,
         y: 87.2,
-        hitbox: { left: 18.2, top: 79.2, width: 12.6, height: 15.6 },
+        hitbox: { left: 16.8, top: 77.5, width: 15.2, height: 19.5 },
         label: { en: 'Studio Cat', ar: 'قطة الاستوديو' },
+      },
+      {
+        id: 'hub-olive-tree',
+        objectId: 'character',
+        interaction: 'plant',
+        x: 19.6,
+        y: 57.8,
+        hitbox: { left: 15.6, top: 43.0, width: 9.2, height: 31.0 },
+        label: { en: 'Olive Tree', ar: 'شجرة الزيتون' },
       },
       {
         id: 'hub-about',
         objectId: 'character',
         interaction: 'overlay',
-        x: 44.5,
-        y: 60.5,
-        hitbox: { left: 31, top: 43, width: 29, height: 34 },
+        x: 47.5,
+        y: 58.0,
+        hitbox: { left: 34.0, top: 43.0, width: 28.0, height: 31.0 },
         label: { en: 'Mr. Mohamed · About', ar: 'أ. محمد · عني' },
       },
     ],
     nightGlows: [
-      { x: 62.1, y: 41.4, radiusPct: 40, color: 'rgba(255, 210, 126, 0.42)' },
+      { x: 49.4, y: 27.7, radiusPct: 44, color: 'rgba(255, 212, 132, 0.36)' },
     ],
   },
   math: {
@@ -207,9 +251,9 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
       ar: 'الرياضيات',
     },
     doorToHubWall: 'east',
-    image: '/src/assets/images/studio_math_v3_1797845361913.jpg',
-    nightImage: '/src/assets/images/studio_math_v3_1797845361913.jpg',
-    alt: 'Uncluttered sunlit mathematics drafting room with slate-green geometry chalkboard, brass pendant lamp, oak drafting desk holding an open spiral parabola sketchbook, brass compass, sage set square, live open paper desk calendar, and east doorway opening back to the main lounge',
+    image: '/src/assets/images/studio_math_v4_1797886789082.jpg',
+    nightImage: '/src/assets/images/studio_math_v4_1797886789082.jpg',
+    alt: 'Uncluttered sunlit mathematics drafting room with slate-green geometry chalkboard, brass pendant lamp, oak drafting desk holding an open spiral parabola sketchbook, brass compass, sage set square, painted brass wire bicycle flip desk calendar, and east doorway opening back to the main lounge',
     doors: [
       {
         id: 'math-to-hub',
@@ -265,9 +309,9 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         id: 'math-desk-calendar',
         objectId: 'math-book',
         interaction: 'calendar',
-        x: 68.4,
-        y: 69.5,
-        hitbox: { left: 63.0, top: 61.5, width: 12.2, height: 15.0 },
+        x: 68.5,
+        y: 59.5,
+        hitbox: { left: 56.5, top: 44.5, width: 21.5, height: 26.5 },
         label: { en: 'Open Desk Calendar', ar: 'التقويم المكتبي' },
       },
     ],
@@ -284,9 +328,9 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
       ar: 'التقنية',
     },
     doorToHubWall: 'west',
-    image: '/src/assets/images/studio_tech_v3_1797845378317.jpg',
-    nightImage: '/src/assets/images/studio_tech_v3_1797845378317.jpg',
-    alt: 'Curated hand-painted AI and educational technology workspace with open silver laptop, articulated brass desk lamp, drawing tablet, live wooden digital desk clock, two wooden desk drawers with brass pulls, minimalist corkboard, and west doorway opening back to the main lounge',
+    image: '/src/assets/images/studio_tech_v4_1797886790979.jpg',
+    nightImage: '/src/assets/images/studio_tech_v4_1797886790979.jpg',
+    alt: 'Curated hand-painted AI and educational technology workspace with open silver laptop, articulated brass desk lamp, drawing tablet, painted brass wire bicycle flip desk calendar, two wooden desk drawers with brass pulls, minimalist corkboard, and west doorway opening back to the main lounge',
     doors: [
       {
         id: 'tech-to-hub',
@@ -345,13 +389,13 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         label: { en: 'Open Computer OS', ar: 'فتح الحاسوب' },
       },
       {
-        id: 'tech-digital-clock',
-        objectId: 'laptop',
+        id: 'tech-desk-calendar',
+        objectId: 'math-book',
         interaction: 'calendar',
-        x: 65,
-        y: 54.5,
-        hitbox: { left: 60.5, top: 49, width: 10, height: 11 },
-        label: { en: 'Digital Desk Clock', ar: 'الساعة الرقمية' },
+        x: 70.0,
+        y: 49.5,
+        hitbox: { left: 61.5, top: 40.5, width: 17.8, height: 18.0 },
+        label: { en: 'Open Desk Calendar', ar: 'التقويم المكتبي' },
       },
     ],
     nightGlows: [{ x: 37.2, y: 37.8, radiusPct: 32, color: 'rgba(255, 208, 118, 0.46)' }],
@@ -368,7 +412,7 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
     },
     doorToHubWall: 'east',
     image: '/src/assets/images/studio_design_v3_1797845380460.jpg',
-    nightImage: '/src/assets/images/studio_design_v3_1797845380460.jpg',
+    nightImage: '/src/assets/images/design_night_aligned_1797881550664.jpg',
     alt: 'Calm hand-painted creative design gallery with tall sunlit windows, wooden storyboard easel, two balanced framed watercolor art prints, curated oak table with vintage rangefinder camera, color swatch fan, green ruler, watercolor palette, brush jar, and east doorway opening back to the main lounge',
     doors: [
       {
@@ -401,13 +445,31 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         label: { en: 'Framed Gallery Prints', ar: 'عرض اللوحات' },
       },
       {
+        id: 'design-window-plant',
+        objectId: 'drawing-tools',
+        interaction: 'plant',
+        x: 4.5,
+        y: 48.0,
+        hitbox: { left: 0.5, top: 32.0, width: 8.5, height: 34.0 },
+        label: { en: 'Olive Branch', ar: 'أغصان الزيتون' },
+      },
+      {
+        id: 'design-camera',
+        objectId: 'drawing-tools',
+        interaction: 'gallery',
+        x: 26.8,
+        y: 85.0,
+        hitbox: { left: 18.0, top: 74.0, width: 19.0, height: 22.0 },
+        label: { en: 'Camera · Photo Gallery', ar: 'الكاميرا · معرض الصور' },
+      },
+      {
         id: 'design-tools',
         objectId: 'drawing-tools',
         interaction: 'gallery',
-        x: 52,
-        y: 85,
-        hitbox: { left: 16, top: 73, width: 73, height: 26 },
-        label: { en: 'Camera & Image Viewer', ar: 'الكاميرا وعارض الصور' },
+        x: 56.0,
+        y: 85.0,
+        hitbox: { left: 38.0, top: 73.0, width: 51.0, height: 26.0 },
+        label: { en: 'Image Viewer & Swatches', ar: 'عارض الصور والألوان' },
       },
     ],
     nightGlows: [{ x: 45, y: 28, radiusPct: 26, color: 'rgba(255, 218, 148, 0.34)' }],
@@ -424,7 +486,7 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
     },
     doorToHubWall: 'west',
     image: '/src/assets/images/studio_library_v3_1797845378697.jpg',
-    nightImage: '/src/assets/images/studio_library_v3_1797845378697.jpg',
+    nightImage: '/src/assets/images/library_night_aligned_1797881550494.jpg',
     alt: 'Tranquil hand-painted double-height library and archive with three arched olive-hill windows, towering oak bookshelves and rolling ladder, cognac reading armchairs, foreground walnut desk holding an open archive book, tied linen folders, rolled blueprints, brass banker lamp, magnifying glass, and west doorway opening back to the main lounge',
     doors: [
       {

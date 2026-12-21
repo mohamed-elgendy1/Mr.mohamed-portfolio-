@@ -59,15 +59,11 @@ export function LampControlModal({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c1118]/45 p-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/65 p-4 backdrop-blur-[3px]"
       onClick={onClose}
     >
       <div
-        className={`relative w-full max-w-[360px] overflow-hidden rounded-2xl border shadow-2xl transition-colors duration-300 ${
-          isDark
-            ? 'border-[#e4ba6c]/35 bg-[#121a26] text-[#f5ead4]'
-            : 'border-[#5a4630]/25 bg-[#fbf6ec] text-[#1f1b15]'
-        }`}
+        className="relative w-full max-w-[360px] overflow-hidden rounded-2xl border border-[#2E2E2E] bg-[#1F1F1F] text-[#F5F5F5] shadow-2xl transition-colors duration-300"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Minimal close bar */}
@@ -75,25 +71,17 @@ export function LampControlModal({
           <div className="flex items-center gap-2">
             <Lightbulb
               className={`h-4 w-4 transition-colors duration-300 ${
-                isLampOn
-                  ? 'text-[#d99b38]'
-                  : isDark
-                    ? 'text-[#7f8ca0]'
-                    : 'text-[#8c7f6c]'
+                isLampOn ? 'text-[#FF8340]' : 'text-[#8A8A8A]'
               }`}
               aria-hidden="true"
             />
-            <h2 className="font-serif text-base font-semibold tracking-tight">{title}</h2>
+            <h2 className="font-display text-base font-semibold tracking-tight text-[#F5F5F5]">{title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={isRtl ? 'إغلاق' : 'Close'}
-            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-colors ${
-              isDark
-                ? 'border-[#e4ba6c]/25 text-[#d9ccb2] hover:bg-[#1f2c3f]'
-                : 'border-[#5a4630]/20 text-[#4c4234] hover:bg-[#efe6d5]'
-            }`}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#2E2E2E] bg-[#171717] text-[#F5F5F5] transition-colors hover:border-[#FF8340]/60 hover:bg-[#262626]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -102,7 +90,7 @@ export function LampControlModal({
         {/* Enlarged close-up crop of the ORIGINAL painted articulated brass lamp */}
         <div className="px-4 pb-3">
           <div
-            className="relative aspect-[4/3.6] w-full overflow-hidden rounded-xl border border-[#4a3b2a]/25 shadow-inner"
+            className="relative aspect-[4/3.6] w-full overflow-hidden rounded-xl border border-[#2E2E2E] shadow-inner"
             style={{ backgroundColor: isDark ? '#141e2e' : '#f2ead9' }}
           >
             <img
@@ -163,20 +151,16 @@ export function LampControlModal({
             aria-checked={isLampOn}
             onClick={handleToggle}
             data-testid="lamp-power-switch"
-            className={`group flex w-full cursor-pointer items-center justify-between rounded-xl border px-4 py-3 font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-amber)] ${
+            className={`group flex w-full cursor-pointer items-center justify-between rounded-xl border px-4 py-3 font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8340] ${
               isLampOn
-                ? isDark
-                  ? 'border-[#e4ba6c]/60 bg-[#2b2416] text-[#ffe5a8]'
-                  : 'border-[#c88c2c]/45 bg-[#fff3d4] text-[#2c210e]'
-                : isDark
-                  ? 'border-[#415066] bg-[#182230] text-[#b4bfd1] hover:bg-[#1f2c3f]'
-                  : 'border-[#5a4630]/20 bg-[#efe9dc] text-[#4b4338] hover:bg-[#e7dfd0]'
+                ? 'border-[#FF8340]/60 bg-[#FF8340]/12 text-[#F5F5F5]'
+                : 'border-[#2E2E2E] bg-[#171717] text-[#8A8A8A] hover:border-[#3d3d3d] hover:text-[#F5F5F5]'
             }`}
           >
             <span className="flex items-center gap-2.5 text-sm font-semibold">
               <Power
                 className={`h-4 w-4 transition-colors ${
-                  isLampOn ? 'text-[#cf8a22]' : 'opacity-65'
+                  isLampOn ? 'text-[#FF8340]' : 'opacity-65'
                 }`}
                 aria-hidden="true"
               />
@@ -186,16 +170,14 @@ export function LampControlModal({
             {/* Visual toggle track */}
             <span
               className={`relative flex h-6 w-12 items-center rounded-full p-0.5 transition-colors duration-300 ${
-                isLampOn
-                  ? 'bg-[#c98b2c]'
-                  : isDark
-                    ? 'bg-[#334154]'
-                    : 'bg-[#bfb4a1]'
+                isLampOn ? 'bg-[#FF8340]' : 'bg-[#2E2E2E]'
               }`}
               aria-hidden="true"
             >
               <span
-                className={`h-5 w-5 rounded-full bg-[#fffaf0] shadow-sm transition-transform duration-300 ${
+                className={`h-5 w-5 rounded-full shadow-sm transition-transform duration-300 ${
+                  isLampOn ? 'bg-[#171717]' : 'bg-[#F5F5F5]'
+                } ${
                   isLampOn
                     ? isRtl
                       ? '-translate-x-6'
@@ -206,11 +188,7 @@ export function LampControlModal({
             </span>
           </button>
 
-          <p
-            className={`text-center text-xs ${
-              isDark ? 'text-[#a3b0c4]' : 'text-[#6c6252]'
-            }`}
-          >
+          <p className="text-center text-xs text-[#8A8A8A]">
             {isRtl
               ? 'يتغير نور المكتب فعليًا داخل الغرفة في الوضعين النهاري والليلي'
               : 'Lighting updates live on the Tech & AI Studio desk in Day & Night modes'}

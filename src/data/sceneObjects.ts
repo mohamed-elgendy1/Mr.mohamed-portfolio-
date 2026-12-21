@@ -151,7 +151,7 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Interactive classroom lessons with live polls, formative checks, and collaborative boards.',
       ar: 'دروس صفية تفاعلية تتضمن استطلاعات فورية وأسئلة تقويم تكويني ولوحات تعاونية.',
     },
-    accentColor: '#244032',
+    accentColor: '#FF8340',
   },
   {
     id: 'canva-designs',
@@ -161,7 +161,7 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Educational posters, infographics, visual anchors, and concept summary sheets.',
       ar: 'ملصقات تعليمية وإنفوجرافيك ومرتكزات بصرية وملخصات للمفاهيم.',
     },
-    accentColor: '#5d7b66',
+    accentColor: '#F59E6B',
   },
   {
     id: 'canva-lessons',
@@ -171,7 +171,7 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Guided multi-slide interactive lessons built visually for classroom instruction.',
       ar: 'دروس تفاعلية متعددة الشرائح مصممة بصريًا للشرح والتفاعل الصفي.',
     },
-    accentColor: '#1e3246',
+    accentColor: '#A8A8A8',
   },
   {
     id: 'canva-games',
@@ -181,7 +181,7 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Playful review challenges, quizzes, and interactive practice decks designed in Canva.',
       ar: 'تحديات مراجعة تفاعلية واختبارات وأنشطة قائمة على اللعب مصممة في Canva.',
     },
-    accentColor: '#b87a2e',
+    accentColor: '#FF8340',
   },
   {
     id: 'notebooklm',
@@ -191,7 +191,7 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Source-grounded study guides, audio briefings, and structured research synthesis.',
       ar: 'أدلة دراسية مستندة إلى المصادر وملخصات صوتية وتنظيم معرفي منظم.',
     },
-    accentColor: '#7c7198',
+    accentColor: '#C4C4C4',
   },
   {
     id: 'google-ai-studio',
@@ -201,7 +201,7 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Interactive web prototypes, learning explorers, and structured prompt workflows.',
       ar: 'نماذج ويب تفاعلية ومستكشفات تعليمية ومسارات عمل منظمة للأوامر.',
     },
-    accentColor: '#244032',
+    accentColor: '#FF8340',
   },
   {
     id: 'canvas-lms',
@@ -211,7 +211,7 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Course modules, assignment rubrics, and organized digital classroom pathways.',
       ar: 'وحدات دراسية ومعايير تقييم ومسارات رقمية منظمة للمقررات.',
     },
-    accentColor: '#1e3246',
+    accentColor: '#A8A8A8',
   },
   {
     id: 'presentations',
@@ -221,7 +221,7 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Visual teaching decks built to clarify progression from intuition to formal reasoning.',
       ar: 'عروض تقديمية تعليمية تنقل المتعلم بسلاسة من الفهم الحسي إلى البرهان الرياضي.',
     },
-    accentColor: '#b87a2e',
+    accentColor: '#F59E6B',
   },
   {
     id: 'pdf-resources',
@@ -231,6 +231,6 @@ export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
       en: 'Printable worksheets, revision booklets, and annotated mathematics reference sheets.',
       ar: 'أوراق عمل قابلة للطباعة وكتيبات مراجعة ومراجع رياضيات مشروحة.',
     },
-    accentColor: '#5d7b66',
+    accentColor: '#D4D4D4',
   },
 ];
