@@ -1,0 +1,6 @@
+{
+  "name": "EDUVERSE",
+  "description": "An interactive artistic storybook educational portfolio where technology meets education.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
