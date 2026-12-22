@@ -21,6 +21,7 @@ import { ProjectsView } from './components/ProjectsView';
 import { ImmersiveWorldCanvas } from './components/ImmersiveWorldCanvas';
 import { InteractiveCalendarModal } from './components/StudioTimepieces';
 import { TopBar } from './components/TopBar';
+import { PhoneLockscreenModal } from './components/PhoneLockscreenModal';
 import { WallClockModal } from './components/WallClockModal';
 import { SCENE_OBJECTS } from './data/sceneObjects';
 import { INITIAL_PORTFOLIO_DATA } from './data/seedData';
@@ -71,6 +72,7 @@ type ActiveModal =
   | { kind: 'artwork'; variant: ArtworkSoundVariant }
   | { kind: 'computer' }
   | { kind: 'book'; variant: BookVariant }
+  | { kind: 'phone' }
   | { kind: 'overlay'; objectId: SceneObjectId };
 
 export default function App() {
@@ -289,6 +291,9 @@ export default function App() {
         break;
       case 'artwork-birds':
         setActiveModal({ kind: 'artwork', variant: 'birds' });
+        break;
+      case 'phone':
+        setActiveModal({ kind: 'phone' });
         break;
       case 'cat':
         // Handled inline on the world canvas with progressive wake stages & soft meow
@@ -650,6 +655,14 @@ export default function App() {
           lang={lang}
           isDark={isDark}
           onOpenCalendar={() => setActiveModal({ kind: 'calendar' })}
+          onClose={() => setActiveModal({ kind: 'none' })}
+        />
+      )}
+
+      {activeModal.kind === 'phone' && (
+        <PhoneLockscreenModal
+          lang={lang}
+          onOpenCamera={() => setActiveModal({ kind: 'gallery' })}
           onClose={() => setActiveModal({ kind: 'none' })}
         />
       )}

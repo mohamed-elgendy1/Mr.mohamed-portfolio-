@@ -46,7 +46,8 @@ export type StationInteractionKind =
   | 'artwork-knowledge'
   | 'artwork-wings'
   | 'artwork-verse'
-  | 'artwork-birds';
+  | 'artwork-birds'
+  | 'phone';
 
 export interface RoomStation {
   id: string;
@@ -107,9 +108,9 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
       ar: 'الصالة',
     },
     doorToHubWall: null,
-    image: '/src/assets/images/hub_day_seated_v14_1797930953268.jpg',
-    nightImage: '/src/assets/images/hub_night_seated_v14_1797930974581.jpg',
-    alt: 'Luminous hand-inked watercolor studio lounge with symmetrical plaster tray ceiling, raised brass and frosted-glass pendant lamp, twin tall multi-pane exterior casement windows flanking the Design and Library doorways, closed walnut entrance door, wooden shoe cabinet with key rack, olive tree, sage green linen sofa with a neatly folded burgundy-and-emerald Islamic prayer rug featuring a cream mihrab arch and white fringes, Mohamed Alaa sketching, round X-leg coffee table with tea glass, dessert plate, and folded newsprint broadsheet, gallery wall with Surah Al-Qasas 28:16 frame, birds-head murmuration sunset print, winged shadow painting, static painted brass wall clock, and doorways to Design, Library, and Tech wings',
+    image: '/src/assets/images/hub_day_seated_v15_1797932894558.jpg',
+    nightImage: '/src/assets/images/hub_night_seated_v15_clean_1797932937974.jpg',
+    alt: 'Luminous hand-inked watercolor studio lounge with symmetrical plaster tray ceiling, raised brass and frosted-glass pendant lamp, twin tall multi-pane exterior casement windows flanking the Design and Library doorways, closed walnut entrance door, wooden shoe cabinet with key rack, olive tree, sage green linen sofa with a single neatly folded rectangular burgundy-and-emerald Islamic prayer rug lying flat on the right seat cushion, Mohamed Alaa sketching, round X-leg coffee table with tea glass, dessert plate, matte-black smartphone, and folded newsprint broadsheet, gallery wall with Surah Al-Qasas 28:16 frame, birds-head murmuration sunset print, winged shadow painting, static painted brass wall clock, and doorways to Design, Library, and Tech wings',
     doors: [
       {
         id: 'hub-to-design',
@@ -213,12 +214,21 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         label: { en: 'Ceiling Lamp (ON / OFF)', ar: 'مصباح السقف (تشغيل / إيقاف)' },
       },
       {
+        id: 'hub-phone',
+        objectId: 'laptop',
+        interaction: 'phone',
+        x: 49.4,
+        y: 84.6,
+        hitbox: { left: 45.8, top: 81.2, width: 5.6, height: 6.8 },
+        label: { en: 'Smartphone · Time & Date', ar: 'الهاتف · الساعة والتاريخ' },
+      },
+      {
         id: 'hub-newspaper',
         objectId: 'documents',
         interaction: 'newspaper',
-        x: 56.5,
+        x: 56.8,
         y: 83.2,
-        hitbox: { left: 51.5, top: 78.6, width: 10.4, height: 9.2 },
+        hitbox: { left: 52.2, top: 78.6, width: 9.8, height: 9.2 },
         label: { en: 'The Morning Folio', ar: 'الجريدة التفاعلية' },
       },
       {

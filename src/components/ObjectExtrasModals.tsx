@@ -292,11 +292,11 @@ interface GalleryViewerModalProps {
 
 const STUDIO_PLATES = [
   {
-    src: '/src/assets/images/hub_day_seated_v14_1797930953268.jpg',
+    src: '/src/assets/images/hub_day_seated_v15_1797932894558.jpg',
     title: { en: 'Main Lounge', ar: 'الصالة الرئيسية' },
     caption: {
-      en: 'Egyptian plaster tray ceiling with raised pendant lamp, twin side casement windows, folded Islamic prayer rug, Surah Al-Qasas 28:16 painting, birds-head murmuration print, winged shadow painting, and brass wall clock.',
-      ar: 'سقف جبس متدرج مع مصباح معلق مرتفع، نوافذ جانبية متقابلة، سجادة صلاة مطوية، لوحة سورة القصص ٢٨:١٦، لوحة ظل الطيور، لوحة الأجنحة، وساعة حائط نحاسية.',
+      en: 'Egyptian plaster tray ceiling with raised pendant lamp, twin side casement windows, single neatly folded prayer rug, coffee-table smartphone, Surah Al-Qasas 28:16 painting, birds-head murmuration print, winged shadow painting, and brass wall clock.',
+      ar: 'سقف جبس متدرج مع مصباح معلق مرتفع، نوافذ جانبية متقابلة، سجادة صلاة واحدة مطوية بشكل منظم، هاتف على الطاولة، لوحة سورة القصص ٢٨:١٦، لوحة ظل الطيور، لوحة الأجنحة، وساعة حائط نحاسية.',
     },
   },
   {

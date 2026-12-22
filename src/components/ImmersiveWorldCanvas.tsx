@@ -97,8 +97,8 @@ const NEWSPAPER_FOLD_DURATION_MS = 650;
 const CAT_MEOW_ANIM_MS = 1350;
 const CAT_STAGE_ANIM_MS = 1150;
 const CAMERA_FLASH_MS = 240;
-const HUB_READING_IMAGE = '/src/assets/images/hub_day_reading_v14_1797930974180.jpg';
-const HUB_NIGHT_READING_IMAGE = '/src/assets/images/hub_night_reading_v14_fixed_1797931009633.jpg';
+const HUB_READING_IMAGE = '/src/assets/images/hub_day_reading_v15_1797932919865.jpg';
+const HUB_NIGHT_READING_IMAGE = '/src/assets/images/hub_night_reading_v15_1797932939002.jpg';
 
 export function ImmersiveWorldCanvas({
   lang,
