@@ -376,13 +376,14 @@ export function speakGreeting(text: string, lang: 'en' | 'ar', muted: boolean): 
   }
 }
 
-export type ArtworkSoundVariant = 'knowledge' | 'wings' | 'verse';
+export type ArtworkSoundVariant = 'knowledge' | 'wings' | 'verse' | 'birds';
 
 /**
  * Plays a gentle, refined frame-interaction sound when clicking any framed wall artwork:
  * - 'knowledge': muted walnut wooden tap + soft contemplative fifth harmonic
  * - 'wings': light wooden tap + airy ascending watercolor-like chord
  * - 'verse': quiet warm tap + tranquil low-register meditative harmonic
+ * - 'birds': soft wooden tap + breezy high-register uplifting harmonic
  */
 export function playArtworkFrameSound(
   variant: ArtworkSoundVariant,
@@ -398,8 +399,14 @@ export function playArtworkFrameSound(
     // 1) Delicate wooden frame tap (short resonant body thump)
     const tapOsc = ctx.createOscillator();
     tapOsc.type = 'sine';
-    tapOsc.frequency.setValueAtTime(variant === 'knowledge' ? 210 : variant === 'verse' ? 196 : 255, now);
-    tapOsc.frequency.exponentialRampToValueAtTime(variant === 'knowledge' ? 92 : variant === 'verse' ? 84 : 112, now + 0.055);
+    tapOsc.frequency.setValueAtTime(
+      variant === 'knowledge' ? 210 : variant === 'verse' ? 196 : variant === 'birds' ? 278 : 255,
+      now
+    );
+    tapOsc.frequency.exponentialRampToValueAtTime(
+      variant === 'knowledge' ? 92 : variant === 'verse' ? 84 : variant === 'birds' ? 128 : 112,
+      now + 0.055
+    );
     const tapGain = ctx.createGain();
     tapGain.gain.setValueAtTime(0.0001, now);
     tapGain.gain.exponentialRampToValueAtTime(0.095, now + 0.005);
@@ -415,7 +422,9 @@ export function playArtworkFrameSound(
         ? [293.66, 440.0]
         : variant === 'verse'
           ? [261.63, 392.0, 523.25]
-          : [329.63, 493.88, 659.25];
+          : variant === 'birds'
+            ? [392.0, 587.33, 783.99]
+            : [329.63, 493.88, 659.25];
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       osc.type = 'sine';

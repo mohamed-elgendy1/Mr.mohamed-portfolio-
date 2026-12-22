@@ -9,7 +9,6 @@ import {
   drawAmbientSunlitAtmosphere,
   drawArtisticWallFrame,
   drawCalendarNumeralsOnPaintedCards,
-  drawClockHandsOnPaintedDial,
   drawDiegeticCat,
   drawHubFloorLampOverlay,
   drawLeafParticles,
@@ -98,27 +97,8 @@ const NEWSPAPER_FOLD_DURATION_MS = 650;
 const CAT_MEOW_ANIM_MS = 1350;
 const CAT_STAGE_ANIM_MS = 1150;
 const CAMERA_FLASH_MS = 240;
-const HUB_READING_IMAGE = '/src/assets/images/hub_day_reading_v12_fixed.jpg';
-const HUB_NIGHT_READING_IMAGE = '/src/assets/images/hub_day_reading_v12_fixed.jpg';
-const WELCOME_SESSION_KEY = 'mohamed_alaa_welcome_shown_v1';
-
-function readWelcomeSeen(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    return window.sessionStorage.getItem(WELCOME_SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function markWelcomeSeen(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.sessionStorage.setItem(WELCOME_SESSION_KEY, '1');
-  } catch {
-    // Ignore storage errors
-  }
-}
+const HUB_READING_IMAGE = '/src/assets/images/hub_day_reading_v14_1797930974180.jpg';
+const HUB_NIGHT_READING_IMAGE = '/src/assets/images/hub_night_reading_v14_fixed_1797931009633.jpg';
 
 export function ImmersiveWorldCanvas({
   lang,
@@ -146,11 +126,7 @@ export function ImmersiveWorldCanvas({
 
   const [roomId, setRoomId] = useState<SimRoomId>('hub');
   const [hoverLabel, setHoverLabel] = useState<{ text: string; x: number; y: number } | null>(null);
-  const [welcomeVisible, setWelcomeVisible] = useState<boolean>(() => {
-    if (readWelcomeSeen()) return false;
-    markWelcomeSeen();
-    return true;
-  });
+  const [welcomeVisible, setWelcomeVisible] = useState<boolean>(false);
 
   const lockedRef = useRef(interactionLocked);
   lockedRef.current = interactionLocked;
@@ -187,10 +163,12 @@ export function ImmersiveWorldCanvas({
     knowledge: HTMLImageElement | null;
     wings: HTMLImageElement | null;
     verse: HTMLImageElement | null;
+    birds: HTMLImageElement | null;
   }>({
     knowledge: null,
     wings: null,
     verse: null,
+    birds: null,
   });
   const cursorRef = useRef<'grab' | 'grabbing' | 'pointer'>('grab');
   const viewportRef = useRef<Size2D>({ width: 1200, height: 740 });
@@ -417,7 +395,7 @@ export function ImmersiveWorldCanvas({
       };
     }
 
-    for (const key of ['knowledge', 'wings', 'verse'] as const) {
+    for (const key of ['knowledge', 'wings', 'verse', 'birds'] as const) {
       const artImg = new Image();
       artImg.decoding = 'async';
       artImg.src = ARTWORK_FRAMES[key].image;
@@ -442,7 +420,7 @@ export function ImmersiveWorldCanvas({
     const id = window.setInterval(() => {
       if (lockedRef.current) return;
       const room = roomIdRef.current;
-      const hasLiveClock = room === 'hub' || room === 'tech' || room === 'math';
+      const hasLiveClock = room === 'tech' || room === 'math';
       if (hasLiveClock || isDarkRef.current) {
         scheduleRender();
       }
@@ -665,9 +643,9 @@ export function ImmersiveWorldCanvas({
       const readingImg = hubReadingImgRef.current;
       const nightReadingImg = hubNightReadingImgRef.current;
       const hasReadingDay = Boolean(readingImg && readingImg.complete && readingImg.naturalWidth > 0);
-      const hasReadingNight =
-        Boolean(nightReadingImg && nightReadingImg.complete && nightReadingImg.naturalWidth > 0) &&
-        HUB_NIGHT_READING_IMAGE !== HUB_READING_IMAGE;
+      const hasReadingNight = Boolean(
+        nightReadingImg && nightReadingImg.complete && nightReadingImg.naturalWidth > 0
+      );
       const isHubReading = id === 'hub' && !newspaperFoldedRef.current && (hasReadingDay || hasReadingNight);
       const isHubFolding = id === 'hub' && newspaperFoldingRef.current;
       const foldProgress = isHubFolding
@@ -767,90 +745,108 @@ export function ImmersiveWorldCanvas({
           nightMix
         );
 
-        // Live hand-inked clock ticks & ticking hands directly inside the painted antique-brass wall clock dial
-        const sp = worldPctToScreen(cam, { x: 42.22, y: 37.17 }, { width: natW, height: natH });
-        const clockRadius = Math.max(14, drawW * 0.0276);
-        drawClockHandsOnPaintedDial(
-          ctx,
-          sp.x,
-          sp.y,
-          clockRadius,
-          wallNow,
-          nightMix,
-          hoveredId === 'hub-wall-clock'
-        );
-
-        // Render the hand-painted watercolor shoreline Quranic verse artwork natively inside the top small wooden frame
-        const verseImg = artworkImagesRef.current.verse;
-        if (verseImg && verseImg.complete && verseImg.naturalWidth > 0) {
-          const vfTL = worldPctToScreen(cam, { x: 52.25, y: 27.34 }, { width: natW, height: natH });
-          const vfBR = worldPctToScreen(cam, { x: 56.76, y: 34.90 }, { width: natW, height: natH });
-          const vfW = vfBR.x - vfTL.x;
-          const vfH = vfBR.y - vfTL.y;
+        // Wall clock stays cleanly static as part of the painted artwork.
+        // Clicking it opens WallClockModal with the live ticking analog & digital clock.
+        const drawFramedPrint = (
+          img: HTMLImageElement | null,
+          tlPct: { x: number; y: number },
+          brPct: { x: number; y: number },
+          isHovered: boolean
+        ) => {
+          if (!img || !img.complete || img.naturalWidth === 0) return;
+          const tl = worldPctToScreen(cam, tlPct, { width: natW, height: natH });
+          const br = worldPctToScreen(cam, brPct, { width: natW, height: natH });
+          const w = br.x - tl.x;
+          const h = br.y - tl.y;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(vfTL.x, vfTL.y, vfW, vfH);
+          ctx.rect(tl.x, tl.y, w, h);
           ctx.clip();
-          ctx.drawImage(verseImg, vfTL.x, vfTL.y, vfW, vfH);
-          // Match the room's watercolor lighting cleanly at night so the painting feels physically hung on the wall
+          // Cover-crop cleanly to fill the wooden frame mat with no distortion
+          const imgRatio = img.naturalWidth / img.naturalHeight;
+          const boxRatio = w / h;
+          let sx = 0;
+          let sy = 0;
+          let sw = img.naturalWidth;
+          let sh = img.naturalHeight;
+          if (imgRatio > boxRatio) {
+            sw = img.naturalHeight * boxRatio;
+            sx = (img.naturalWidth - sw) * 0.5;
+          } else {
+            sh = img.naturalWidth / boxRatio;
+            sy = (img.naturalHeight - sh) * 0.5;
+          }
+          ctx.drawImage(img, sx, sy, sw, sh, tl.x, tl.y, w, h);
           if (nightMix > 0.01) {
             ctx.globalCompositeOperation = 'multiply';
-            ctx.fillStyle = `rgba(62, 74, 108, ${0.56 * nightMix})`;
-            ctx.fillRect(vfTL.x, vfTL.y, vfW, vfH);
+            ctx.fillStyle = `rgba(62, 74, 108, ${0.42 * nightMix})`;
+            ctx.fillRect(tl.x, tl.y, w, h);
             ctx.globalCompositeOperation = 'source-over';
           }
-          // Delicate calligraphy band rendered in sepia-charcoal ink matching the illustration linework
-          if (vfW >= 36) {
-            ctx.direction = 'rtl';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            const arPx = Math.max(5.2, vfW * 0.118);
-            ctx.font = `700 ${arPx.toFixed(1)}px "Amiri", Georgia, serif`;
-            ctx.fillStyle = nightMix > 0.5 ? 'rgba(22, 24, 30, 0.88)' : 'rgba(34, 32, 30, 0.90)';
-            ctx.fillText('فَدَعَا رَبَّهُ أَنِّي مَغْلُوبٌ فَانْتَصِرْ', vfTL.x + vfW * 0.5, vfTL.y + vfH * 0.44, vfW * 0.90);
-            ctx.direction = 'ltr';
-          }
-          // Thin inner bevel hairline so the painting sits physically inside the carved wood frame mat
-          ctx.strokeStyle = 'rgba(42, 30, 18, 0.30)';
-          ctx.lineWidth = Math.max(0.75, drawW * 0.0008);
-          ctx.strokeRect(vfTL.x, vfTL.y, vfW, vfH);
+          ctx.strokeStyle = isHovered
+            ? nightMix > 0.5
+              ? 'rgba(255, 214, 128, 0.85)'
+              : 'rgba(255, 131, 64, 0.85)'
+            : 'rgba(42, 30, 18, 0.30)';
+          ctx.lineWidth = isHovered ? Math.max(1.5, drawW * 0.0018) : Math.max(0.75, drawW * 0.0008);
+          ctx.strokeRect(tl.x, tl.y, w, h);
           ctx.restore();
-        }
+        };
+
+        // Render the EXACT same image files seen inside ArtworkFrameModal on all 3 wall frames
+        // Unified pixel-locked coordinates across Day, Night, Reading, and Seated v14 scenes
+        drawFramedPrint(
+          artworkImagesRef.current.verse,
+          { x: 49.95, y: 36.6 },
+          { x: 53.25, y: 44.3 },
+          hoveredId === 'hub-verse-frame'
+        );
+        drawFramedPrint(
+          artworkImagesRef.current.birds,
+          { x: 49.95, y: 47.0 },
+          { x: 53.25, y: 54.8 },
+          hoveredId === 'hub-birds-frame'
+        );
+        drawFramedPrint(
+          artworkImagesRef.current.wings,
+          { x: 55.6, y: 36.6 },
+          { x: 61.35, y: 54.8 },
+          hoveredId === 'hub-wings-frame'
+        );
 
         // Brief folded newspaper animation moving from Mohamed's hands onto the round coffee table
         if (isHubFolding) {
-          const fromPt = worldPctToScreen(cam, { x: 45.5, y: 55.5 }, { width: natW, height: natH });
-          const toPt = worldPctToScreen(cam, { x: 60.5, y: 83.2 }, { width: natW, height: natH });
+          const fromPt = worldPctToScreen(cam, { x: 49.5, y: 65.5 }, { width: natW, height: natH });
+          const toPt = worldPctToScreen(cam, { x: 56.5, y: 83.2 }, { width: natW, height: natH });
           drawNewspaperFoldTransition(
             ctx,
             fromPt.x,
             fromPt.y,
             toPt.x,
             toPt.y,
-            Math.max(48, drawW * 0.075),
+            Math.max(48, drawW * 0.072),
             foldProgress
           );
         }
 
-        // Gentle rising steam wisps ONLY while reading (tea is still full & hot!).
-        // Once the newspaper is put down and tea is drunk down, steam STOPS completely.
+        // Gentle rising steam wisps ONLY while reading (tea is still full & hot)
         if (!newspaperFoldedRef.current && !isHubFolding) {
-          const teaSp = worldPctToScreen(cam, { x: 48.18, y: 77.3 }, { width: natW, height: natH });
+          const teaSp = worldPctToScreen(cam, { x: 46.5, y: 79.0 }, { width: natW, height: natH });
           drawTeaSteamOverlay(
             ctx,
             teaSp.x,
             teaSp.y,
-            Math.max(11, drawW * 0.015),
+            Math.max(11, drawW * 0.014),
             nowPerf,
-            0.92,
+            0.9,
             nightMix,
             Boolean(prefersReduced)
           );
         }
 
-        // Subtle warm golden welcome glow behind Mohamed while the one-time welcome panel is visible
+        // Subtle warm golden aura behind Mohamed while the About intro panel is open
         if (welcomeVisibleRef.current && alpha > 0.5) {
-          const mohSp = worldPctToScreen(cam, { x: 43.2, y: 54.0 }, { width: natW, height: natH });
+          const mohSp = worldPctToScreen(cam, { x: 46.5, y: 62.0 }, { width: natW, height: natH });
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
           const auraR = Math.max(48, drawW * 0.11);
@@ -1400,8 +1396,8 @@ export function ImmersiveWorldCanvas({
         if (hit) {
           const item = hit.kind === 'door' ? hit.door : hit.station;
           let label = item.label[lang];
-          if (hit.kind === 'station' && hit.station.id === 'hub-about' && !newspaperFoldedRef.current) {
-            label = lang === 'ar' ? 'أ. محمد · ضع الجريدة' : 'Fold Newspaper';
+          if (hit.kind === 'station' && hit.station.id === 'hub-about') {
+            label = lang === 'ar' ? 'أ. محمد علاء · نبذة عني' : 'Mr. Mohamed Alaa · About';
           }
           hoverRef.current = {
             kind: hit.kind,
@@ -1606,17 +1602,16 @@ export function ImmersiveWorldCanvas({
       cameraFlashStartRef.current = performance.now();
       scheduleRender();
       if (onInteractStation) {
-        window.setTimeout(() => {
-          onInteractStation(hit.station);
-        }, 120);
+        onInteractStation(hit.station);
       }
-    } else if (hit.station.id === 'hub-about' && !newspaperFoldedRef.current) {
-      if (!newspaperFoldingRef.current) {
+    } else if (hit.station.id === 'hub-about') {
+      if (!newspaperFoldedRef.current && !newspaperFoldingRef.current) {
         newspaperFoldingRef.current = true;
         newspaperFoldStartRef.current = performance.now();
         playNewspaperFoldSound(soundMutedRef.current);
         scheduleRender();
       }
+      setWelcomeVisible(true);
     } else if (hit.station.interaction === 'cat') {
       const nowPerf = performance.now();
       const prevStage = catStageRef.current;
@@ -1648,6 +1643,9 @@ export function ImmersiveWorldCanvas({
       if (onInteractStation) onInteractStation(hit.station);
     } else if (hit.station.interaction === 'artwork-verse') {
       playArtworkFrameSound('verse', soundMutedRef.current);
+      if (onInteractStation) onInteractStation(hit.station);
+    } else if (hit.station.interaction === 'artwork-birds') {
+      playArtworkFrameSound('birds', soundMutedRef.current);
       if (onInteractStation) onInteractStation(hit.station);
     } else if (onInteractStation) {
       onInteractStation(hit.station);
@@ -1756,12 +1754,13 @@ export function ImmersiveWorldCanvas({
         </button>
       )}
 
-      {/* Refined one-time editorial welcome panel with portrait photo & exact personal intro */}
+      {/* Editorial About intro panel opened strictly when clicking Mr. Mohamed Alaa */}
       {roomId === 'hub' && welcomeVisible && !interactionLocked && (
         <WelcomeIntroPanel
           lang={lang}
           isDark={isDark}
           soundMuted={soundMuted}
+          autoDismiss={false}
           onListen={(text) => {
             if (!soundMuted) speakGreeting(text, lang, false);
           }}
@@ -1853,8 +1852,18 @@ export function ImmersiveWorldCanvas({
                 cameraFlashStartRef.current = performance.now();
                 scheduleRender();
                 if (onInteractStation) {
-                  window.setTimeout(() => onInteractStation(station), 120);
+                  onInteractStation(station);
                 }
+                return;
+              }
+              if (station.id === 'hub-about') {
+                if (!newspaperFoldedRef.current && !newspaperFoldingRef.current) {
+                  newspaperFoldingRef.current = true;
+                  newspaperFoldStartRef.current = performance.now();
+                  playNewspaperFoldSound(soundMutedRef.current);
+                  scheduleRender();
+                }
+                setWelcomeVisible(true);
                 return;
               }
               if (station.interaction === 'cat') {

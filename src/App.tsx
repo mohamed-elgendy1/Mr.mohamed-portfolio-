@@ -287,6 +287,9 @@ export default function App() {
       case 'artwork-verse':
         setActiveModal({ kind: 'artwork', variant: 'verse' });
         break;
+      case 'artwork-birds':
+        setActiveModal({ kind: 'artwork', variant: 'birds' });
+        break;
       case 'cat':
         // Handled inline on the world canvas with progressive wake stages & soft meow
         break;

@@ -93,7 +93,7 @@ const VALID_CORRIDORS: CorridorLink[] = [
 export function StudioFloorplan({
   activeRoom,
   lang,
-  isDark: _isDark,
+  isDark,
   onSelectRoom,
 }: StudioFloorplanProps) {
   const isRtl = lang === 'ar';
@@ -199,6 +199,28 @@ export function StudioFloorplan({
             </g>
           );
         })}
+
+        {/* Real exterior window bars matching the side casement windows of the Main Lounge */}
+        <line
+          x1="91"
+          y1="74"
+          x2="91"
+          y2="87"
+          stroke={isDark ? '#7ec4f8' : '#7ea8c9'}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          opacity="0.72"
+        />
+        <line
+          x1="173"
+          y1="74"
+          x2="173"
+          y2="87"
+          stroke={isDark ? '#7ec4f8' : '#7ea8c9'}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          opacity="0.72"
+        />
 
         {/* Rooms (interactive SVG buttons) */}
         {ROOM_RECTS.map((room) => {

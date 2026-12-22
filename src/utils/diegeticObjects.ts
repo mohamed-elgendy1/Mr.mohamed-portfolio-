@@ -720,7 +720,7 @@ export function drawHubFloorLampOverlay(
     y: camTy + (yp / 100) * drawH,
   });
 
-  const shade = pt(49.4, 27.7);
+  const shade = pt(50.0, 26.6);
 
   // When switched OFF, gently dim the central frosted-glass pendant & overhead lounge pool
   if (lampOnMix < 0.995) {
@@ -773,8 +773,8 @@ export function drawHubFloorLampOverlay(
   coneGrad.addColorStop(1, 'rgba(255, 178, 88, 0)');
   ctx.fillStyle = coneGrad;
   ctx.beginPath();
-  ctx.moveTo(pt(46.2, 27.4).x, pt(46.2, 27.4).y);
-  ctx.lineTo(pt(52.6, 27.4).x, pt(52.6, 27.4).y);
+  ctx.moveTo(pt(46.5, 26.2).x, pt(46.5, 26.2).y);
+  ctx.lineTo(pt(53.5, 26.2).x, pt(53.5, 26.2).y);
   ctx.lineTo(pt(78.0, 84.0).x, pt(78.0, 84.0).y);
   ctx.lineTo(pt(24.0, 84.0).x, pt(24.0, 84.0).y);
   ctx.closePath();
@@ -817,9 +817,9 @@ export function drawNewspaperFoldTransition(
   ctx.roundRect(-width * 0.46, -h * 0.42 + width * 0.08, width * 0.96, h * 0.9, 3);
   ctx.fill();
 
-  // Folded newsprint body
-  ctx.fillStyle = '#f2ebdc';
-  ctx.strokeStyle = '#33281d';
+  // Authentic uncoated cool-gray newsprint body
+  ctx.fillStyle = '#e7e6e1';
+  ctx.strokeStyle = '#1f1f1f';
   ctx.lineWidth = Math.max(1.2, width * 0.018);
   ctx.beginPath();
   ctx.roundRect(-width * 0.5, -h * 0.5, width, h, 2);
@@ -827,7 +827,7 @@ export function drawNewspaperFoldTransition(
   ctx.stroke();
 
   // Miniature masthead & column rules
-  ctx.fillStyle = '#241d15';
+  ctx.fillStyle = '#141414';
   ctx.fillRect(-width * 0.42, -h * 0.36, width * 0.84, Math.max(2, h * 0.1));
   ctx.fillStyle = 'rgba(42, 34, 26, 0.38)';
   for (let i = 0; i < 4; i++) {
@@ -1100,7 +1100,24 @@ export function drawClockHandsOnPaintedDial(
     ctx.restore();
   }
 
-  // Delicate ink hour tick marks blending seamlessly onto the watercolor dial paper
+  // Clean subtle opaque dial face matching room light to prevent double hands over painted art
+  const faceR = radius * 0.94;
+  const dialGrad = ctx.createRadialGradient(-faceR * 0.25, -faceR * 0.25, 0, 0, 0, faceR);
+  if (nightMix > 0.5) {
+    dialGrad.addColorStop(0, '#ded2b8');
+    dialGrad.addColorStop(0.82, '#cfc1a4');
+    dialGrad.addColorStop(1, '#baaa8a');
+  } else {
+    dialGrad.addColorStop(0, '#f5eedc');
+    dialGrad.addColorStop(0.82, '#ebe0c9');
+    dialGrad.addColorStop(1, '#ddd0b6');
+  }
+  ctx.fillStyle = dialGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, faceR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Delicate ink hour tick marks blending seamlessly onto the dial paper
   for (let i = 0; i < 12; i++) {
     const a = (i * 30 * Math.PI) / 180;
     const isQuarter = i % 3 === 0;

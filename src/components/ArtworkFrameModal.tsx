@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Volume2, X } from 'lucide-react';
 import {
   playArtworkCloseSound,
@@ -12,11 +12,8 @@ export interface ArtworkFrameSpec {
   id: ArtworkSoundVariant;
   image: string;
   quote: string;
-  arabicVerse?: string;
-  englishVerse?: string;
   alt: string;
   roomLabel: { en: string; ar: string };
-  note: { en: string; ar: string };
 }
 
 export const ARTWORK_FRAMES: Record<ArtworkSoundVariant, ArtworkFrameSpec> = {
@@ -26,10 +23,6 @@ export const ARTWORK_FRAMES: Record<ArtworkSoundVariant, ArtworkFrameSpec> = {
     quote: 'Knowledge Gives Meaning to Freedom',
     alt: '2D hand-illustrated watercolor and sepia-ink artwork showing a solitary seated man with face hidden in shadow and long graceful feathered wings extending behind him, accompanied by dark soaring birds',
     roomLabel: { en: 'Mathematics Room', ar: 'غرفة الرياضيات' },
-    note: {
-      en: 'A quiet study in reflection, learning, and the inner expanse opened by understanding.',
-      ar: 'تأمل هادئ في المعرفة والتفكير والاتساع الداخلي الذي يمنحه الفهم.',
-    },
   },
   wings: {
     id: 'wings',
@@ -37,23 +30,21 @@ export const ARTWORK_FRAMES: Record<ArtworkSoundVariant, ArtworkFrameSpec> = {
     quote: 'If the world refuses to give you wings, grow your own.',
     alt: '2D hand-illustrated watercolor artwork on warm aged paper showing a lone young man viewed from behind standing in shallow blue-green seawater while his shadow takes the form of large outstretched wings',
     roomLabel: { en: 'Main Lounge', ar: 'الصالة الرئيسية' },
-    note: {
-      en: 'A contemplative reminder that freedom begins within our own imagination and persistence.',
-      ar: 'تذكير شاعري بأن الأجنحة الحقيقية تنبع من الإرادة والخيال والمثابرة.',
-    },
   },
   verse: {
     id: 'verse',
-    image: '/src/assets/images/frame_shore_wc_v12_crop.jpg',
-    quote: 'Surah Al-Qamar · 54:10',
-    arabicVerse: '﴿ فَدَعَا رَبَّهُ أَنِّي مَغْلُوبٌ فَانْتَصِرْ ﴾',
-    englishVerse: 'So he invoked his Lord, "Indeed, I am overpowered, so help."',
-    alt: 'Hand-painted watercolor and sepia-ink shoreline under muted slate-blue storm clouds with distant lighthouse, soaring birds, lone figure standing on reflective wet sand, and Surah Al-Qamar 54:10 verse',
+    image: '/assets/aistudio/e981d97e6949d7b12d491939712a5b04_2825a70c.jpg',
+    quote: 'Surah Al-Qasas · 28:16',
+    alt: 'Deep emerald-teal ocean cliff with small boat and Surah Al-Qasas 28:16 calligraphy: My Lord, indeed I have wronged myself, so forgive me',
     roomLabel: { en: 'Main Lounge', ar: 'الصالة الرئيسية' },
-    note: {
-      en: 'Surah Al-Qamar, Ayah 10 — a quiet moment of honesty, trust, and hope.',
-      ar: 'سورة القمر، الآية ١٠ — وقفة هادئة من الصدق والتوكل والأمل.',
-    },
+  },
+  birds: {
+    id: 'birds',
+    image:
+      '/assets/aistudio/silhouette-person-birds-her-head-silhouette-person-transforms-murmuration-birds-symbolizing-freedom-306396534_ea2e3093.jpg',
+    quote: 'Freedom of Thought',
+    alt: 'Profile silhouette of a person transforming into a murmuration of dark soaring birds against a warm golden sunset sky',
+    roomLabel: { en: 'Main Lounge', ar: 'الصالة الرئيسية' },
   },
 };
 
@@ -67,7 +58,8 @@ interface ArtworkFrameModalProps {
 
 /**
  * Interactive museum-grade close-up frame viewer synced with gentle acoustic sound effects.
- * Preserves the exact verbatim English phrase inside the archival cream mat and carved walnut frame.
+ * Displays the artwork inside the archival cream mat and carved walnut frame with only
+ * the clean frame quote/title inside the mat (no external poetic caption below the frame).
  */
 export function ArtworkFrameModal({
   variant,
@@ -79,18 +71,31 @@ export function ArtworkFrameModal({
   const isRtl = lang === 'ar';
   const spec = ARTWORK_FRAMES[variant];
   const [entered, setEntered] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    closingRef.current = false;
     const raf = window.requestAnimationFrame(() => setEntered(true));
-    // Play quiet airy opening transition synced with the frame zoom-in animation
     playArtworkOpenTransitionSound(variant, soundMuted);
-    return () => window.cancelAnimationFrame(raf);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
   }, [variant, soundMuted]);
 
   const handleClose = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
     playArtworkCloseSound(soundMuted);
     setEntered(false);
-    window.setTimeout(onClose, 180);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      onClose();
+    }, 160);
   };
 
   useEffect(() => {
@@ -103,7 +108,7 @@ export function ArtworkFrameModal({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [soundMuted]);
+  }, [soundMuted, onClose]);
 
   return (
     <div
@@ -111,21 +116,21 @@ export function ArtworkFrameModal({
       aria-modal="true"
       aria-label={spec.quote}
       data-testid={`artwork-modal-${variant}`}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/78 p-4 backdrop-blur-[4px] transition-opacity duration-250 sm:p-6 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/78 p-4 backdrop-blur-[4px] transition-opacity duration-200 sm:p-6 ${
         entered ? 'opacity-100' : 'opacity-0'
       }`}
       onClick={handleClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative flex max-h-[92dvh] w-full max-w-[500px] flex-col items-center transition-all duration-300 ease-out ${
+        className={`relative flex max-h-[92dvh] w-full max-w-[500px] flex-col items-center transition-all duration-250 ease-out ${
           entered ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-3 scale-[0.95] opacity-0'
         }`}
       >
-        {/* Subtle gallery controls bar directly above the frame */}
+        {/* Always-visible gallery controls bar directly above the frame */}
         <div
           dir={isRtl ? 'rtl' : 'ltr'}
-          className="mb-3 flex w-full items-center justify-between gap-2 px-1"
+          className="mb-3 flex w-full shrink-0 items-center justify-between gap-2 px-1"
         >
           <span className="text-xs font-medium tracking-wide text-[#F5F5F5]/85">
             {spec.roomLabel[lang]}
@@ -187,37 +192,15 @@ export function ArtworkFrameModal({
                 style={{
                   border: '1px solid rgba(90, 68, 42, 0.34)',
                   boxShadow: 'inset 0 2px 6px rgba(45, 32, 18, 0.16)',
-                  maxHeight: '58dvh',
+                  maxHeight: '62dvh',
                 }}
               >
                 <img
                   src={spec.image}
                   alt={spec.alt}
                   referrerPolicy="no-referrer"
-                  className="block max-h-[58dvh] w-full object-cover object-center select-none"
+                  className="mx-auto block max-h-[60dvh] w-auto max-w-full object-contain object-center select-none"
                 />
-                {spec.arabicVerse && (
-                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 pb-[18%] text-center">
-                    <p
-                      dir="rtl"
-                      lang="ar"
-                      style={{ fontFamily: '"Amiri", Georgia, serif' }}
-                      className="text-[20px] leading-relaxed font-bold text-[#141a22] drop-shadow-[0_1px_10px_rgba(255,255,255,0.85)] sm:text-[26px]"
-                    >
-                      {spec.arabicVerse}
-                    </p>
-                    {spec.englishVerse && (
-                      <p
-                        dir="ltr"
-                        lang="en"
-                        style={{ fontFamily: '"Lora", Georgia, serif' }}
-                        className="mt-1.5 max-w-[330px] text-[12px] leading-snug font-medium text-[#1b2430] drop-shadow-[0_1px_8px_rgba(255,255,255,0.9)] sm:text-[14px]"
-                      >
-                        {spec.englishVerse}
-                      </p>
-                    )}
-                  </div>
-                )}
                 {/* Ultra-subtle museum glass reflection sheen */}
                 <div
                   aria-hidden="true"
@@ -235,7 +218,7 @@ export function ArtworkFrameModal({
                 className="mt-4 h-[1px] w-16 bg-[#9b7638]/55 sm:mt-5"
               />
 
-              {/* Exact verbatim English phrase — never altered or translated */}
+              {/* Clean verbatim title/quote inside the archival mat */}
               <blockquote
                 dir="ltr"
                 lang="en"
@@ -246,14 +229,6 @@ export function ArtworkFrameModal({
             </div>
           </div>
         </div>
-
-        {/* Quiet poetic caption note below the frame */}
-        <p
-          dir={isRtl ? 'rtl' : 'ltr'}
-          className="mt-3 max-w-[420px] text-center text-xs leading-relaxed text-[#F5F5F5]/82"
-        >
-          {spec.note[lang]}
-        </p>
       </div>
     </div>
   );

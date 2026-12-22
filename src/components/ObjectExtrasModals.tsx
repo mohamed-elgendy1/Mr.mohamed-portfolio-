@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,6 +10,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { playCameraShutterSound } from '../utils/studioAudio';
 import type { Language, ResourceTemplate } from '../types/portfolio';
 
 interface ChalkboardModalProps {
@@ -291,11 +292,11 @@ interface GalleryViewerModalProps {
 
 const STUDIO_PLATES = [
   {
-    src: '/src/assets/images/hub_day_seated_v12_1797886785502.jpg',
+    src: '/src/assets/images/hub_day_seated_v14_1797930953268.jpg',
     title: { en: 'Main Lounge', ar: 'الصالة الرئيسية' },
     caption: {
-      en: 'Traditional Egyptian plaster ceiling with pendant lamp, folded prayer rug, closed walnut shoe cabinet, brass wall clock, and original framed artworks.',
-      ar: 'سقف جبس مصري تقليدي مع مصباح معلق، سجادة صلاة مطوية، جزامة خشبية مغلقة، ساعة حائط مدمجة، واللوحات الأصلية.',
+      en: 'Egyptian plaster tray ceiling with raised pendant lamp, twin side casement windows, folded Islamic prayer rug, Surah Al-Qasas 28:16 painting, birds-head murmuration print, winged shadow painting, and brass wall clock.',
+      ar: 'سقف جبس متدرج مع مصباح معلق مرتفع، نوافذ جانبية متقابلة، سجادة صلاة مطوية، لوحة سورة القصص ٢٨:١٦، لوحة ظل الطيور، لوحة الأجنحة، وساعة حائط نحاسية.',
     },
   },
   {
@@ -350,15 +351,30 @@ export function GalleryViewerModal({
   const [index, setIndex] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [flash, setFlash] = useState(false);
+  const flashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
 
   const triggerShutter = (nextIndex?: number) => {
     setFlash(true);
-    void import('../utils/studioAudio').then((m) => m.playCameraShutterSound(soundMuted));
+    playCameraShutterSound(soundMuted);
     if (typeof nextIndex === 'number') {
       setIndex(nextIndex);
       setZoomed(false);
     }
-    window.setTimeout(() => setFlash(false), 180);
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlash(false);
+      flashTimerRef.current = null;
+    }, 180);
   };
 
   useEffect(() => {
@@ -398,7 +414,7 @@ export function GalleryViewerModal({
           />
         )}
 
-        <div className="flex items-center justify-between border-b border-[#2E2E2E] px-5 py-3.5">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#2E2E2E] px-5 py-3.5">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FF8340] tabular-nums">
               {index + 1} / {STUDIO_PLATES.length}
@@ -453,7 +469,7 @@ export function GalleryViewerModal({
         </div>
 
         {/* Contact-sheet filmstrip thumbnails */}
-        <div className="flex gap-2 overflow-x-auto border-t border-[#2E2E2E] bg-[#171717] px-4 py-2.5">
+        <div className="flex shrink-0 gap-2 overflow-x-auto border-t border-[#2E2E2E] bg-[#171717] px-4 py-2.5">
           {STUDIO_PLATES.map((p, idx) => (
             <button
               key={p.src}
@@ -476,7 +492,7 @@ export function GalleryViewerModal({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2E2E2E] px-5 py-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#2E2E2E] px-5 py-3">
           <p className="text-xs text-[#A8A8A8]">{plate.caption[lang]}</p>
 
           <div className="flex items-center gap-2">

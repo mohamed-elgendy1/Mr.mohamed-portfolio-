@@ -22,7 +22,7 @@ export function WallClockModal({
   onOpenCalendar,
   onClose,
 }: WallClockModalProps) {
-  const now = useLiveClock(100);
+  const now = useLiveClock(1000);
   const parts = getDigitalClockParts(now);
   const isRtl = lang === 'ar';
 

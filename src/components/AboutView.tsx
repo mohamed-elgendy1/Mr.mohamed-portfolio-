@@ -100,7 +100,7 @@ export function AboutView({
           <div className="relative min-h-[340px] flex-1 overflow-hidden rounded-lg bg-[#121920] shadow-[0_8px_24px_rgba(0,0,0,0.24)]">
             <img
               src={CHARACTER_ARTWORK_PATH}
-              alt="Mohamed Alaa — black-and-white studio portrait in a tailored dark suit"
+              alt="Mohamed Alaa — portrait in a light blue button-down shirt"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover object-[50%_18%]"
             />

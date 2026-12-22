@@ -132,42 +132,42 @@ function EditorialPlate({ kind, compact = false }: { kind: BroadsheetArticle['pl
 
   return (
     <div
-      className={`relative w-full overflow-hidden border border-[#2c251d]/40 bg-[#e6dfd1] ${heightClass}`}
+      className={`relative w-full overflow-hidden border border-[#1d1d1d]/45 bg-[#dcddd8] ${heightClass}`}
       style={{
         backgroundImage:
-          'repeating-linear-gradient(0deg, rgba(44,37,29,0.04) 0px, rgba(44,37,29,0.04) 1px, transparent 1px, transparent 3px)',
+          'repeating-linear-gradient(0deg, rgba(20,20,20,0.035) 0px, rgba(20,20,20,0.035) 1px, transparent 1px, transparent 3px)',
       }}
     >
       {kind === 'markets' && (
         <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
-          <rect width="360" height="150" fill="#e5ddd0" />
+          <rect width="360" height="150" fill="#dcddd8" />
           {[30, 60, 90, 120].map((y) => (
-            <line key={y} x1="28" y1={y} x2="340" y2={y} stroke="#4a4035" strokeOpacity="0.22" strokeDasharray="3 4" />
+            <line key={y} x1="28" y1={y} x2="340" y2={y} stroke="#2a2a2a" strokeOpacity="0.2" strokeDasharray="3 4" />
           ))}
           {[70, 130, 190, 250, 310].map((x) => (
-            <line key={x} x1={x} y1="18" x2={x} y2="128" stroke="#4a4035" strokeOpacity="0.16" />
+            <line key={x} x1={x} y1="18" x2={x} y2="128" stroke="#2a2a2a" strokeOpacity="0.14" />
           ))}
           {/* Engraved vertical volume bars */}
           {[42, 62, 82, 102, 122, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322].map((x, idx) => {
             const h = 16 + ((idx * 17) % 34);
-            return <rect key={x} x={x} y={128 - h} width="10" height={h} fill="#3a3228" fillOpacity="0.22" />;
+            return <rect key={x} x={x} y={128 - h} width="10" height={h} fill="#252525" fillOpacity="0.22" />;
           })}
           {/* Primary ink trend curve */}
           <polyline
             fill="none"
-            stroke="#1f1914"
+            stroke="#141414"
             strokeWidth="2.4"
             points="32,102 68,94 98,98 134,76 168,82 204,60 238,66 274,44 308,49 336,34"
           />
           <polyline
             fill="none"
-            stroke="#5a4e40"
+            stroke="#5a5a5a"
             strokeWidth="1.2"
             strokeDasharray="4 3"
             points="32,114 78,108 128,96 178,86 228,74 282,66 336,56"
           />
-          <circle cx="336" cy="34" r="3.5" fill="#1f1914" />
-          <text x="34" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#2c241c" letterSpacing="1.2">
+          <circle cx="336" cy="34" r="3.5" fill="#141414" />
+          <text x="34" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#1c1c1c" letterSpacing="1.2">
             SOVEREIGN INDEX · Q4
           </text>
         </svg>
@@ -175,8 +175,8 @@ function EditorialPlate({ kind, compact = false }: { kind: BroadsheetArticle['pl
 
       {kind === 'gold' && (
         <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
-          <rect width="360" height="150" fill="#e2d9c8" />
-          {/* Crosshatched engraving sky */}
+          <rect width="360" height="150" fill="#d9dad5" />
+          {/* Halftone engraved sky */}
           {Array.from({ length: 14 }).map((_, i) => (
             <line
               key={i}
@@ -184,29 +184,28 @@ function EditorialPlate({ kind, compact = false }: { kind: BroadsheetArticle['pl
               y1={8 + i * 6}
               x2="360"
               y2={8 + i * 6}
-              stroke="#2a2219"
-              strokeOpacity="0.08"
+              stroke="#1e1e1e"
+              strokeOpacity="0.075"
             />
           ))}
-          {/* Stylized stacked bullion ingots in perspective */}
-          <g stroke="#221a12" strokeWidth="1.5">
-            <polygon points="78,116 148,116 166,94 96,94" fill="#b89c6a" />
-            <polygon points="96,94 166,94 156,78 106,78" fill="#dfd0ab" />
-            <polygon points="154,116 224,116 242,94 172,94" fill="#9f8454" />
-            <polygon points="172,94 242,94 232,78 182,78" fill="#d5c294" />
-            <polygon points="230,116 292,116 308,94 248,94" fill="#b29663" />
-            <polygon points="248,94 308,94 298,78 258,78" fill="#e5d7b4" />
-            {/* Top ingot */}
-            <polygon points="122,78 192,78 210,56 140,56" fill="#a88b58" />
-            <polygon points="140,56 210,56 200,40 150,40" fill="#efe4c7" />
-            <polygon points="196,78 262,78 278,56 214,56" fill="#8f7446" />
-            <polygon points="214,56 278,56 268,40 224,40" fill="#dccaa0" />
+          {/* Neutral newsprint halftone stacked bullion ingots */}
+          <g stroke="#181818" strokeWidth="1.4">
+            <polygon points="78,116 148,116 166,94 96,94" fill="#8f908b" />
+            <polygon points="96,94 166,94 156,78 106,78" fill="#c7c8c2" />
+            <polygon points="154,116 224,116 242,94 172,94" fill="#7c7d78" />
+            <polygon points="172,94 242,94 232,78 182,78" fill="#b8b9b3" />
+            <polygon points="230,116 292,116 308,94 248,94" fill="#8a8b86" />
+            <polygon points="248,94 308,94 298,78 258,78" fill="#cfd0ca" />
+            <polygon points="122,78 192,78 210,56 140,56" fill="#858681" />
+            <polygon points="140,56 210,56 200,40 150,40" fill="#d8d9d3" />
+            <polygon points="196,78 262,78 278,56 214,56" fill="#6f706c" />
+            <polygon points="214,56 278,56 268,40 224,40" fill="#c0c1bb" />
           </g>
-          <text x="155" y="51" fontFamily="Georgia, serif" fontSize="8" fill="#3a2f22" letterSpacing="1">
+          <text x="155" y="51" fontFamily="Georgia, serif" fontSize="8" fill="#1e1e1e" letterSpacing="1">
             999.9
           </text>
-          <line x1="34" y1="122" x2="326" y2="122" stroke="#221a12" strokeWidth="1.2" />
-          <text x="34" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#2c241c" letterSpacing="1.2">
+          <line x1="34" y1="122" x2="326" y2="122" stroke="#181818" strokeWidth="1.2" />
+          <text x="34" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#1c1c1c" letterSpacing="1.2">
             BULLION VAULT · ZURICH
           </text>
         </svg>
@@ -214,26 +213,25 @@ function EditorialPlate({ kind, compact = false }: { kind: BroadsheetArticle['pl
 
       {kind === 'math' && (
         <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
-          <rect width="360" height="150" fill="#e8e1d3" />
-          <g stroke="#28211a" strokeWidth="1.2" fill="none">
+          <rect width="360" height="150" fill="#dedfd9" />
+          <g stroke="#1c1c1c" strokeWidth="1.2" fill="none">
             {[0, 1, 2, 3, 4].map((col) =>
               [0, 1, 2].map((row) => {
                 const cx = 112 + col * 38 + (row % 2) * 19;
                 const cy = 44 + row * 33;
                 return (
                   <g key={`${col}-${row}`}>
-                    <circle cx={cx} cy={cy} r="19" fill="#d4cab5" fillOpacity="0.45" />
+                    <circle cx={cx} cy={cy} r="19" fill="#c4c6bf" fillOpacity="0.45" />
                     <circle cx={cx} cy={cy} r="12" strokeOpacity="0.35" strokeDasharray="2 3" />
-                    <circle cx={cx} cy={cy} r="2" fill="#28211a" />
+                    <circle cx={cx} cy={cy} r="2" fill="#1c1c1c" />
                   </g>
                 );
               })
             )}
-            {/* Tangent axes & compass arc */}
             <line x1="48" y1="77" x2="320" y2="77" strokeOpacity="0.3" strokeDasharray="4 4" />
             <circle cx="188" cy="77" r="56" strokeWidth="1" strokeOpacity="0.5" />
           </g>
-          <text x="26" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#2c241c" letterSpacing="1.2">
+          <text x="26" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#1c1c1c" letterSpacing="1.2">
             LATTICE DENSITY · ℝⁿ
           </text>
         </svg>
@@ -241,26 +239,23 @@ function EditorialPlate({ kind, compact = false }: { kind: BroadsheetArticle['pl
 
       {kind === 'tech' && (
         <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
-          <rect width="360" height="150" fill="#e1dbd0" />
-          <g stroke="#251f19" fill="none">
-            {/* Etched silicon photonic wafer grid */}
-            <rect x="34" y="34" width="76" height="82" strokeWidth="1.5" fill="#d5cec0" />
-            <rect x="250" y="34" width="76" height="82" strokeWidth="1.5" fill="#d5cec0" />
+          <rect width="360" height="150" fill="#d9dad4" />
+          <g stroke="#1a1a1a" fill="none">
+            <rect x="34" y="34" width="76" height="82" strokeWidth="1.5" fill="#c8cac3" />
+            <rect x="250" y="34" width="76" height="82" strokeWidth="1.5" fill="#c8cac3" />
             {[46, 58, 70, 82, 94, 106].map((y) => (
-              <line key={y} x1="42" y1={y} x2="102" y2={y} strokeOpacity="0.32" />
+              <line key={y} x1="42" y1={y} x2="102" y2={y} strokeOpacity="0.3" />
             ))}
             {[46, 58, 70, 82, 94, 106].map((y) => (
-              <line key={`r-${y}`} x1="258" y1={y} x2="318" y2={y} strokeOpacity="0.32" />
+              <line key={`r-${y}`} x1="258" y1={y} x2="318" y2={y} strokeOpacity="0.3" />
             ))}
-            {/* Optical waveguide conduits */}
             <path d="M110,50 C150,50 155,70 180,70 C205,70 210,50 250,50" strokeWidth="1.6" />
             <path d="M110,74 L250,74" strokeWidth="2.1" />
             <path d="M110,98 C150,98 155,78 180,78 C205,78 210,98 250,98" strokeWidth="1.6" />
-            {/* Central prism coupler */}
-            <circle cx="180" cy="74" r="14" fill="#ebe4d6" strokeWidth="1.4" />
-            <circle cx="180" cy="74" r="5" fill="#251f19" fillOpacity="0.7" />
+            <circle cx="180" cy="74" r="14" fill="#e5e6e0" strokeWidth="1.4" />
+            <circle cx="180" cy="74" r="5" fill="#1a1a1a" fillOpacity="0.72" />
           </g>
-          <text x="34" y="23" fontFamily="Georgia, serif" fontSize="9" fill="#2c241c" letterSpacing="1.2">
+          <text x="34" y="23" fontFamily="Georgia, serif" fontSize="9" fill="#1c1c1c" letterSpacing="1.2">
             SILICON WAVEGUIDE COUPLER
           </text>
         </svg>
@@ -320,14 +315,14 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
         isDark ? 'bg-[#090d14]/84' : 'bg-[#1f1a14]/70'
       } backdrop-blur-[2px]`}
     >
-      {/* Physical broadsheet paper sheet with subtle grain, border ink & folded center crease */}
+      {/* Physical broadsheet newsprint sheet (authentic cool light-gray uncoated stock) */}
       <article
-        className="animate-overlay-rise relative my-auto w-full max-w-[960px] overflow-hidden border border-[#2c251d]/45 text-[#1d1812] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.68),0_2px_0_#d7cdb9,0_4px_0_rgba(32,26,18,0.22)]"
+        className="animate-overlay-rise relative my-auto w-full max-w-[960px] overflow-hidden border border-[#1d1d1d]/45 text-[#141414] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.68),0_2px_0_#c8c9c4,0_4px_0_rgba(18,18,18,0.22)]"
         style={{
-          backgroundColor: '#f3ede0',
+          backgroundColor: '#e7e6e1',
           backgroundImage: `
-            radial-gradient(rgba(52, 42, 30, 0.045) 0.7px, transparent 0.7px),
-            linear-gradient(180deg, rgba(255,252,244,0.45) 0%, rgba(229,220,202,0.3) 49.5%, rgba(186,174,152,0.32) 50%, rgba(246,240,228,0.45) 50.6%, rgba(235,227,210,0.38) 100%)
+            radial-gradient(rgba(22, 22, 22, 0.04) 0.7px, transparent 0.7px),
+            linear-gradient(180deg, rgba(248,248,245,0.45) 0%, rgba(218,218,212,0.28) 49.5%, rgba(168,168,162,0.3) 50%, rgba(240,240,236,0.45) 50.6%, rgba(224,224,218,0.34) 100%)
           `,
           backgroundSize: '14px 14px, 100% 100%',
         }}
@@ -335,37 +330,38 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
         {/* Subtle horizontal printed fold crease line */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-px bg-[#2b2319]/10 shadow-[0_1px_4px_rgba(24,18,12,0.08)]"
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-px bg-[#141414]/10 shadow-[0_1px_4px_rgba(12,12,12,0.08)]"
         />
 
-        {/* Top close button tucked cleanly in upper corner */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close newspaper"
-          className="absolute top-3 right-3 z-20 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-[#2c251d]/35 bg-[#ede5d4] text-[#241d15] transition-colors hover:bg-[#1d1812] hover:text-[#f3ede0]"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {/* Pinned top bar with close button that never scrolls away */}
+        <div className="flex shrink-0 items-center justify-between border-b border-[#141414]/35 bg-[#dfdfd9] px-5 py-2 sm:px-9">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#3a3a38] uppercase">
+            <span>Vol. CXVIII · No. 42</span>
+            <span>{todayLabel}</span>
+            <span className="hidden sm:inline">International Edition</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close newspaper"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#141414]/35 bg-[#e7e6e1] text-[#141414] transition-colors hover:bg-[#141414] hover:text-[#e7e6e1]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
 
         {/* Scrollable inner sheet */}
-        <div className="max-h-[88dvh] overflow-y-auto px-5 pt-5 pb-7 sm:px-9 sm:pt-6 sm:pb-9">
+        <div className="max-h-[82dvh] overflow-y-auto px-5 pt-4 pb-7 sm:px-9 sm:pt-5 sm:pb-9">
           {/* Traditional Broadsheet Masthead */}
-          <header className="border-b-2 border-[#1d1812] pb-3 text-center">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1d1812]/40 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-[#453a2e] uppercase">
-              <span>Vol. CXVIII · No. 42</span>
-              <span>{todayLabel}</span>
-              <span className="pr-8 sm:pr-10">International Edition</span>
-            </div>
-
+          <header className="border-b-2 border-[#141414] pb-3 text-center">
             <h1
-              className="mt-2.5 text-3xl font-bold tracking-[-0.02em] text-[#17130e] sm:text-5xl"
+              className="text-3xl font-bold tracking-[-0.02em] text-[#111111] sm:text-5xl"
               style={{ fontFamily: '"Lora", Georgia, "Times New Roman", serif' }}
             >
               The Morning Folio
             </h1>
 
-            <p className="mt-1 text-[10px] font-medium tracking-[0.22em] text-[#4f4335] uppercase">
+            <p className="mt-1 text-[10px] font-medium tracking-[0.22em] text-[#42423f] uppercase">
               Markets · Bullion · Mathematics · Science &amp; Technology
             </p>
           </header>
@@ -374,12 +370,12 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
             /* ================= FRONT PAGE BROADSHEET LAYOUT ================= */
             <div className="mt-4">
               {/* Thin printed financial tape strip */}
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 border-y border-[#1d1812]/35 bg-[#eae2d1]/70 px-3 py-1.5 text-[10.5px] font-semibold tracking-[0.06em] uppercase">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 border-y border-[#141414]/35 bg-[#dcddd8]/80 px-3 py-1.5 text-[10.5px] font-semibold tracking-[0.06em] uppercase">
                 {MARKET_BOARD.map((item) => (
                   <div key={item.label} className="flex items-center gap-2 font-mono">
-                    <span className="font-sans text-[#4a3e31]">{item.label}</span>
-                    <span className="text-[#17130e]">{item.value}</span>
-                    <span className={item.change.startsWith('+') ? 'text-[#244734]' : 'text-[#7c2f25]'}>
+                    <span className="font-sans text-[#3e3e3b]">{item.label}</span>
+                    <span className="text-[#141414]">{item.value}</span>
+                    <span className={item.change.startsWith('+') ? 'text-[#1f4a36]' : 'text-[#7f2a22]'}>
                       {item.change}
                     </span>
                   </div>
@@ -389,8 +385,8 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
               {/* Main 12-column editorial grid */}
               <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-0">
                 {/* Left & Center Lead Story (8 cols) */}
-                <section className="md:col-span-8 md:border-r md:border-[#1d1812]/30 md:pr-6">
-                  <p className="text-[10px] font-bold tracking-[0.18em] text-[#6d2e24] uppercase">
+                <section className="md:col-span-8 md:border-r md:border-[#141414]/30 md:pr-6">
+                  <p className="text-[10px] font-bold tracking-[0.18em] text-[#7f2a22] uppercase">
                     {leadArticle.kicker}
                   </p>
                   <button
@@ -449,7 +445,7 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
                 <aside className="flex flex-col divide-y divide-[#1d1812]/28 md:col-span-4 md:pl-6">
                   {[goldArticle, mathArticle].map((art) => (
                     <section key={art.id} className="py-4 first:pt-0 last:pb-0">
-                      <p className="text-[9.5px] font-bold tracking-[0.16em] text-[#244032] uppercase">
+                      <p className="text-[9.5px] font-bold tracking-[0.16em] text-[#1f4a36] uppercase">
                         {art.kicker}
                       </p>
                       <button
@@ -486,10 +482,10 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
               </div>
 
               {/* Lower Horizontal Technology & World Briefs Band */}
-              <div className="mt-6 border-t-2 border-[#1d1812] pt-4">
+              <div className="mt-6 border-t-2 border-[#141414] pt-4">
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-0">
-                  <section className="md:col-span-7 md:border-r md:border-[#1d1812]/30 md:pr-6">
-                    <p className="text-[9.5px] font-bold tracking-[0.16em] text-[#6d2e24] uppercase">
+                  <section className="md:col-span-7 md:border-r md:border-[#141414]/30 md:pr-6">
+                    <p className="text-[9.5px] font-bold tracking-[0.16em] text-[#7f2a22] uppercase">
                       {techArticle.kicker}
                     </p>
                     <button
@@ -558,7 +554,7 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Front Page</span>
                 </button>
-                <span className="text-[10px] font-bold tracking-[0.16em] text-[#6d2e24] uppercase">
+                <span className="text-[10px] font-bold tracking-[0.16em] text-[#7f2a22] uppercase">
                   {activeArticle.kicker}
                 </span>
               </div>
@@ -629,9 +625,9 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
                         key={other.id}
                         type="button"
                         onClick={() => selectArticle(other.id)}
-                        className="cursor-pointer border border-[#1d1812]/25 bg-[#ebe3d3]/65 p-2.5 text-left transition-colors hover:border-[#1d1812]"
+                        className="cursor-pointer border border-[#141414]/25 bg-[#dcddd8]/75 p-2.5 text-left transition-colors hover:border-[#141414]"
                       >
-                        <p className="text-[8.5px] font-bold tracking-[0.14em] text-[#244032] uppercase">
+                        <p className="text-[8.5px] font-bold tracking-[0.14em] text-[#1f4a36] uppercase">
                           {other.kicker.split('&')[0].trim()}
                         </p>
                         <p

@@ -519,13 +519,13 @@ export function PortfolioEntrance({
       {/* Main Two-Column Editorial Container */}
       <div className="mx-auto max-w-[1260px] px-5 pt-6 pb-16 sm:px-8 sm:pt-10 lg:px-10 lg:pt-12">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[310px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[340px_minmax(0,1fr)] xl:gap-16">
-          {/* LEFT COLUMN: Sticky Information Card with B&W studio portrait */}
+          {/* LEFT COLUMN: Sticky Information Card with color studio portrait */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-xl border border-[#2E2E2E] bg-[#1F1F1F] p-6 sm:p-7">
               <div className="mb-5 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#171717]">
                 <img
                   src={CHARACTER_ARTWORK_PATH}
-                  alt="Mohamed Alaa"
+                  alt="Mohamed Alaa — portrait in a light blue button-down shirt"
                   referrerPolicy="no-referrer"
                   className="aspect-[4/4.6] w-full object-cover object-[50%_18%]"
                 />
