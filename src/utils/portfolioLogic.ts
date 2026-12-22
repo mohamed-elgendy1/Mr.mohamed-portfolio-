@@ -58,6 +58,15 @@ export function sanitizeExternalUrl(raw: string): string | null {
   if (!trimmed) {
     return null;
   }
+  // Allow safe root-relative asset paths (e.g., uploaded PDFs and images in public/assets)
+  if (
+    trimmed.startsWith('/assets/') &&
+    !trimmed.startsWith('//') &&
+    !trimmed.includes('..') &&
+    !trimmed.includes('\\')
+  ) {
+    return trimmed;
+  }
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {

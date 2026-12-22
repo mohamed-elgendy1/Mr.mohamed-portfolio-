@@ -3,19 +3,48 @@ import type { ProjectCategoryId } from '../types/portfolio';
 interface PortfolioProjectArtProps {
   category: ProjectCategoryId;
   title: string;
+  imageUrl?: string;
+  imageFit?: 'cover' | 'contain';
 }
 
 /**
- * Vibrant 4-color sticky-note vector thumbnails adapted for both crisp Light (Day)
- * and rich Charcoal Dark (Night) modes.
+ * Renders the project's real uploaded visual when available, falling back to
+ * vibrant 4-color sticky-note vector thumbnails adapted for Light and Dark modes.
  */
-export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProps) {
+export function PortfolioProjectArt({
+  category,
+  title,
+  imageUrl,
+  imageFit = 'cover',
+}: PortfolioProjectArtProps) {
+  if (imageUrl) {
+    const isContain = imageFit === 'contain';
+    return (
+      <div
+        className={`relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden sm:h-full sm:aspect-auto ${
+          isContain ? 'bg-[#FAF9F5] p-3' : 'bg-[#F5F4EF] dark:bg-[#161616]'
+        }`}
+      >
+        <img
+          src={imageUrl}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+            isContain ? 'object-contain' : 'object-cover object-top'
+          }`}
+        />
+      </div>
+    );
+  }
+
   switch (category) {
+    case 'math-lessons':
     case 'nearpod':
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#ECFCCB] dark:bg-[#17210D]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#ECFCCB] sm:h-full sm:aspect-auto dark:bg-[#17210D]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
             <defs>
@@ -70,7 +99,7 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#FFF1EB] dark:bg-[#26120B]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#FFF1EB] sm:h-full sm:aspect-auto dark:bg-[#26120B]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
             <rect
@@ -126,12 +155,13 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
         </div>
       );
 
+    case 'stem-diploma':
     case 'canva-lessons':
     case 'canvas-lms':
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#EFF6FF] dark:bg-[#0E1A30]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#EFF6FF] sm:h-full sm:aspect-auto dark:bg-[#0E1A30]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
             <rect
@@ -166,7 +196,7 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#ECFCCB] dark:bg-[#17210D]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#ECFCCB] sm:h-full sm:aspect-auto dark:bg-[#17210D]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
             <circle cx="112" cy="100" r="38" fill="none" className="stroke-[#3F6212] dark:stroke-[#C5FF41]" strokeWidth="2.2" strokeDasharray="6 4" />
@@ -196,7 +226,7 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#FFF1EB] dark:bg-[#26120B]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#FFF1EB] sm:h-full sm:aspect-auto dark:bg-[#26120B]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
             <rect
@@ -217,12 +247,37 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
         </div>
       );
 
+    case 'research':
+      return (
+        <div
+          aria-label={title}
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#F5F3FF] sm:h-full sm:aspect-auto dark:bg-[#1D1132]"
+        >
+          <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
+            <rect
+              x="92"
+              y="30"
+              width="136"
+              height="140"
+              rx="10"
+              className="fill-white stroke-[#7C3AED]/45 dark:fill-[#2A1948] dark:stroke-[#A78BFA]/50"
+              strokeWidth="1.4"
+            />
+            <line x1="114" y1="58" x2="206" y2="58" className="stroke-[#121212] dark:stroke-white" strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="114" y="82" width="18" height="58" rx="3" fill="#7C3AED" fillOpacity="0.35" />
+            <rect x="142" y="98" width="18" height="42" rx="3" fill="#7C3AED" fillOpacity="0.65" />
+            <rect x="170" y="72" width="18" height="68" rx="3" fill="#7C3AED" />
+            <line x1="112" y1="146" x2="208" y2="146" className="stroke-[#7C3AED]/55 dark:stroke-[#C4B5FD]/55" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+        </div>
+      );
+
     case 'notebooklm':
     case 'google-ai-studio':
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#F5F3FF] dark:bg-[#1D1132]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#F5F3FF] sm:h-full sm:aspect-auto dark:bg-[#1D1132]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
             <line x1="90" y1="112" x2="160" y2="62" className="stroke-[#7C3AED]/55 dark:stroke-[#C4B5FD]/55" strokeWidth="1.8" />
@@ -242,7 +297,7 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#EFF6FF] dark:bg-[#0E1A30]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#EFF6FF] sm:h-full sm:aspect-auto dark:bg-[#0E1A30]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
             <rect

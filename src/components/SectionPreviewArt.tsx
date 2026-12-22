@@ -73,8 +73,8 @@ export const ROOM_BACKDROPS: Record<SceneObjectId, RoomBackdropMeta> = {
       ar: 'مكتبة المشاريع والأرشيف',
     },
     marginNote: {
-      en: 'Nine curated shelves of work.',
-      ar: 'تسعة أرفف منظّمة للمشاريع.',
+      en: 'Curated shelves of real work.',
+      ar: 'أرفف منظّمة للأعمال الحقيقية.',
     },
     objectPosition: '55% 42%',
   },
@@ -143,12 +143,21 @@ export function CategoryMonogramArt({
   category,
   label,
   accentColor,
+  coverImage,
+  coverFit = 'cover',
+  coverAlt,
 }: {
   category: ProjectCategoryId;
   label: string;
   accentColor: string;
+  coverImage?: string;
+  coverFit?: 'cover' | 'contain';
+  coverAlt?: string;
 }) {
   const symbolMap: Record<ProjectCategoryId, string> = {
+    'math-lessons': 'ML',
+    'stem-diploma': 'ST',
+    research: 'RS',
     nearpod: 'NP',
     'canva-designs': 'CD',
     'canva-lessons': 'CL',
@@ -160,9 +169,37 @@ export function CategoryMonogramArt({
     'pdf-resources': 'PDF',
   };
 
+  if (coverImage) {
+    const isContain = coverFit === 'contain';
+    return (
+      <div
+        className={`relative h-44 w-full overflow-hidden sm:h-48 ${
+          isContain ? 'bg-[#FAF9F5] p-3' : 'bg-[var(--color-paper-warm)]'
+        }`}
+      >
+        <img
+          src={coverImage}
+          alt={coverAlt ?? label}
+          loading="lazy"
+          decoding="async"
+          className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+            isContain ? 'object-contain' : 'object-cover object-top'
+          }`}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/55 to-transparent"
+        />
+        <span className="pointer-events-none absolute bottom-2.5 start-3 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur-xs ltr-inline">
+          {label}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
-      className="relative flex h-36 w-full items-end justify-between overflow-hidden bg-[var(--color-paper-warm)] p-5"
+      className="relative flex h-44 w-full items-end justify-between overflow-hidden bg-[var(--color-paper-warm)] p-5 sm:h-48"
       style={{
         backgroundImage: `linear-gradient(135deg, ${accentColor}1c 0%, transparent 65%)`,
       }}

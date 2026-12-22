@@ -32,12 +32,12 @@ import {
 import { PortfolioProjectArt } from './PortfolioProjectArt';
 import { CHARACTER_ARTWORK_PATH } from '../data/seedData';
 import {
-  SHOWCASE_GROUPS,
   filterProjectsByShowcaseGroup,
+  getPopulatedShowcaseGroups,
   getShowcaseGroupForCategory,
   type ShowcaseGroupId,
 } from '../utils/portfolioFilters';
-import { pickText } from '../utils/portfolioLogic';
+import { pickText, sanitizeExternalUrl } from '../utils/portfolioLogic';
 import {
   searchPortfolio,
   type PortfolioTopicAction,
@@ -143,15 +143,18 @@ const TONE_STYLES: Record<
 
 function getProjectTone(category: ProjectCategoryId): StickyTone {
   switch (category) {
+    case 'math-lessons':
     case 'nearpod':
     case 'canva-games':
       return 'green';
     case 'canva-designs':
     case 'presentations':
       return 'orange';
+    case 'research':
     case 'notebooklm':
     case 'google-ai-studio':
       return 'purple';
+    case 'stem-diploma':
     case 'canva-lessons':
     case 'canvas-lms':
     default:
@@ -161,15 +164,15 @@ function getProjectTone(category: ProjectCategoryId): StickyTone {
 
 function getGroupTone(groupId: ShowcaseGroupId): StickyTone {
   switch (groupId) {
-    case 'math-learning':
+    case 'math-lessons':
       return 'green';
     case 'design':
     case 'presentations':
       return 'orange';
+    case 'research':
     case 'ai-tech':
       return 'purple';
-    case 'stem':
-    case 'reports':
+    case 'stem-diploma':
       return 'blue';
     case 'all':
     default:
@@ -243,7 +246,7 @@ const COPY = {
     worldToggleHintNight: 'Switch site & studio world to Night mode',
     nav: [
       { id: 'home' as const, label: 'Home', href: '#home' },
-      { id: 'about' as const, label: 'Philosophy', href: '#about' },
+      { id: 'about' as const, label: 'Mathematics', href: '#about' },
       { id: 'work' as const, label: 'Work', href: '#work' },
       { id: 'resources' as const, label: 'Resources', href: '#resources' },
       { id: 'achievements' as const, label: 'Achievements', href: '#achievements' },
@@ -268,14 +271,14 @@ const COPY = {
     workTitle: 'Recent Projects',
     workSecond: 'Selected Work',
     workSubtitle:
-      'Organized across mathematics, STEM, design, presentations, AI workflows, and printable reports. Entries marked as templates are ready for your real finished work and screenshots.',
+      'Curated real work across math lessons, STEM Diploma coursework, academic research, educational posters, brand identity, and interactive simulations.',
     templateNote: 'Editable template',
     draftNote: 'Draft',
     publishedNote: 'Published',
-    resourcesTitle: 'Tools & Templates',
+    resourcesTitle: 'Library & PDFs',
     resourcesSecond: 'Resources',
     resourcesSubtitle:
-      'Structured resource templates prepared for classroom lessons, STEM inquiry, AI preparation workflows, and printable mathematics sheets.',
+      'Real course references, bilingual math glossaries, field visit reports, and printable PDF guides ready to open directly.',
     openLibrary: 'Open Digital Library',
     quickRoomsTitle: 'Direct Studio Sections',
     quickRooms: [
@@ -365,7 +368,7 @@ const COPY = {
     worldToggleHintNight: 'تبديل الموقع والعالم إلى الوضع الليلي',
     nav: [
       { id: 'home' as const, label: 'الرئيسية', href: '#home' },
-      { id: 'about' as const, label: 'الفلسفة', href: '#about' },
+      { id: 'about' as const, label: 'الرياضيات', href: '#about' },
       { id: 'work' as const, label: 'الأعمال', href: '#work' },
       { id: 'resources' as const, label: 'الموارد', href: '#resources' },
       { id: 'achievements' as const, label: 'الإنجازات', href: '#achievements' },
@@ -390,14 +393,14 @@ const COPY = {
     workTitle: 'أحدث المشاريع',
     workSecond: 'الأعمال المختارة',
     workSubtitle:
-      'منظمة ضمن محاور الرياضيات وSTEM والتصميم والعروض والذكاء الاصطناعي والتقارير القابلة للطباعة. البطاقات الموسومة كقالب جاهزة لإضافة أعمالك الحقيقية وصورها.',
+      'أعمال حقيقية مفهرسة تشمل دروس الرياضيات، وأعمال دبلوم STEM، والأبحاث التربوية، والعروض والملصقات، والهوية البصرية، والمحاكاة الرياضية التفاعلية.',
     templateNote: 'قالب قابل للتعديل',
     draftNote: 'مسودة',
     publishedNote: 'منشور',
-    resourcesTitle: 'الأدوات والقوالب',
+    resourcesTitle: 'المكتبة والملفات',
     resourcesSecond: 'الموارد الرقمية',
     resourcesSubtitle:
-      'قوالب موارد منظمة لدروس الصف، واستقصاء STEM، وملاحظات إعداد الدروس بالذكاء الاصطناعي، وأوراق الرياضيات القابلة للطباعة.',
+      'مراجع دراسية حقيقية وقاموس رياضيات ثنائي اللغة وتقارير زيارات ميدانية وملفات PDF جاهزة للفتح المباشر.',
     openLibrary: 'فتح المكتبة الرقمية',
     quickRoomsTitle: 'أقسام العالم التفاعلي',
     quickRooms: [
@@ -758,7 +761,7 @@ export function PortfolioEntrance({
       return;
     }
     if (action === 'math') {
-      setWorkGroup('math-learning');
+      setWorkGroup('math-lessons');
       scrollToSection('#work');
       return;
     }
@@ -1320,7 +1323,7 @@ export function PortfolioEntrance({
                 aria-label={isRtl ? 'تصنيف المشاريع' : 'Project categories'}
                 className="mt-8 flex flex-wrap items-center gap-2"
               >
-                {SHOWCASE_GROUPS.map((group) => {
+                {getPopulatedShowcaseGroups(projects).map((group) => {
                   const active = workGroup === group.id;
                   const palette = TONE_STYLES[getGroupTone(group.id)];
                   return (
@@ -1368,6 +1371,12 @@ export function PortfolioEntrance({
                           <PortfolioProjectArt
                             category={project.category}
                             title={pickText(project.title, lang)}
+                            imageUrl={
+                              project.mediaEvidence[0]?.type === 'image'
+                                ? project.mediaEvidence[0].url
+                                : undefined
+                            }
+                            imageFit={project.mediaEvidence[0]?.fit}
                           />
                         </div>
 
@@ -1431,15 +1440,10 @@ export function PortfolioEntrance({
                 {resources.map((res, idx) => {
                   const tone = RESOURCE_TONES[idx % RESOURCE_TONES.length];
                   const palette = TONE_STYLES[tone];
-                  return (
-                    <button
-                      key={res.id}
-                      type="button"
-                      onClick={() =>
-                        onNavigateTopic({ type: 'section', view: 'resources' })
-                      }
-                      className={`group flex cursor-pointer flex-col items-start justify-between rounded-2xl border border-[#E1DED7] bg-white p-5 text-start shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors duration-200 hover:bg-[#FAF9F6] dark:border-[#2C2C2C] dark:bg-[#1B1B1B] dark:shadow-none dark:hover:bg-[#222222] ${palette.borderHover}`}
-                    >
+                  const safeUrl = sanitizeExternalUrl(res.url);
+                  const cardClasses = `group flex cursor-pointer flex-col items-start justify-between rounded-2xl border border-[#E1DED7] bg-white p-5 text-start shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors duration-200 hover:bg-[#FAF9F6] dark:border-[#2C2C2C] dark:bg-[#1B1B1B] dark:shadow-none dark:hover:bg-[#222222] ${palette.borderHover}`;
+                  const cardInner = (
+                    <>
                       <div className="flex w-full items-start justify-between gap-3">
                         <span
                           className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${palette.iconBox}`}
@@ -1467,6 +1471,33 @@ export function PortfolioEntrance({
                       <p className="mt-1.5 text-xs leading-relaxed text-[#555555] sm:text-[13px] dark:text-[#9A9A9A]">
                         {pickText(res.description, lang)}
                       </p>
+                    </>
+                  );
+
+                  if (safeUrl) {
+                    return (
+                      <a
+                        key={res.id}
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={cardClasses}
+                      >
+                        {cardInner}
+                      </a>
+                    );
+                  }
+
+                  return (
+                    <button
+                      key={res.id}
+                      type="button"
+                      onClick={() =>
+                        onNavigateTopic({ type: 'section', view: 'resources' })
+                      }
+                      className={cardClasses}
+                    >
+                      {cardInner}
                     </button>
                   );
                 })}

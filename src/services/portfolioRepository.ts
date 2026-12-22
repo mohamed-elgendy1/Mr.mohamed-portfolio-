@@ -28,8 +28,25 @@ export class LocalPortfolioRepository implements PortfolioRepository {
       if (!parsed.profile || !Array.isArray(parsed.projects)) {
         return cloneSeed();
       }
+      const savedVersion = parsed.version ?? 1;
+      if (savedVersion < INITIAL_PORTFOLIO_DATA.version) {
+        const fresh = cloneSeed();
+        const upgraded: PortfolioDataset = {
+          ...fresh,
+          profile: {
+            ...fresh.profile,
+            contactEmail: parsed.profile.contactEmail ?? fresh.profile.contactEmail,
+          },
+        };
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(upgraded));
+        } catch {
+          // Ignore storage quota issues
+        }
+        return upgraded;
+      }
       return {
-        version: parsed.version ?? INITIAL_PORTFOLIO_DATA.version,
+        version: savedVersion,
         profile: {
           ...INITIAL_PORTFOLIO_DATA.profile,
           ...parsed.profile,

@@ -5,40 +5,61 @@ import {
   createAchievementRecord,
   filterAchievements,
   filterProjectsByShowcaseGroup,
+  getPopulatedShowcaseGroups,
   getShowcaseGroupForCategory,
 } from './portfolioFilters';
 
-test('showcase group filters map all project categories cleanly', () => {
+test('showcase group filters map all real project categories cleanly and hide empty groups', () => {
   const all = filterProjectsByShowcaseGroup(INITIAL_PORTFOLIO_DATA.projects, 'all');
-  assert.equal(all.length, INITIAL_PORTFOLIO_DATA.projects.length);
+  assert.equal(all.length, 18);
 
-  const mathLearning = filterProjectsByShowcaseGroup(
+  const populated = getPopulatedShowcaseGroups(INITIAL_PORTFOLIO_DATA.projects);
+  assert.equal(populated.length, 7);
+
+  const mathLessons = filterProjectsByShowcaseGroup(
     INITIAL_PORTFOLIO_DATA.projects,
-    'math-learning'
+    'math-lessons'
   );
-  assert.ok(mathLearning.some((p) => p.category === 'nearpod'));
-  assert.ok(mathLearning.some((p) => p.category === 'canva-games'));
+  assert.equal(mathLessons.length, 3);
+  assert.ok(mathLessons.every((p) => p.category === 'math-lessons'));
+
+  const stemDiploma = filterProjectsByShowcaseGroup(
+    INITIAL_PORTFOLIO_DATA.projects,
+    'stem-diploma'
+  );
+  assert.equal(stemDiploma.length, 5);
+  assert.ok(stemDiploma.every((p) => p.category === 'stem-diploma'));
+
+  const research = filterProjectsByShowcaseGroup(
+    INITIAL_PORTFOLIO_DATA.projects,
+    'research'
+  );
+  assert.equal(research.length, 2);
 
   const aiTech = filterProjectsByShowcaseGroup(INITIAL_PORTFOLIO_DATA.projects, 'ai-tech');
-  assert.ok(aiTech.some((p) => p.category === 'notebooklm'));
-  assert.ok(aiTech.some((p) => p.category === 'google-ai-studio'));
+  assert.equal(aiTech.length, 1);
+  assert.equal(aiTech[0].category, 'google-ai-studio');
 
   const design = filterProjectsByShowcaseGroup(INITIAL_PORTFOLIO_DATA.projects, 'design');
+  assert.equal(design.length, 5);
   assert.ok(design.every((p) => p.category === 'canva-designs'));
 
   assert.equal(getShowcaseGroupForCategory('presentations').id, 'presentations');
-  assert.equal(getShowcaseGroupForCategory('pdf-resources').id, 'reports');
+  assert.equal(getShowcaseGroupForCategory('research').id, 'research');
+  assert.equal(getShowcaseGroupForCategory('math-lessons').id, 'math-lessons');
+  assert.equal(getShowcaseGroupForCategory('stem-diploma').id, 'stem-diploma');
 });
 
-test('achievements seed data includes featured ongoing STEM diploma milestone and honest placeholders', () => {
+test('achievements seed data contains only the real verified ongoing STEM diploma milestone', () => {
   const list = INITIAL_PORTFOLIO_DATA.achievements;
-  assert.ok(list.length >= 4);
+  assert.equal(list.length, 1);
   const featured = list.find((a) => a.featured);
   assert.ok(featured);
   assert.equal(featured.id, 'ach-stem-diploma');
+  assert.equal(featured.status, 'verified');
 
   const certs = filterAchievements(list, 'certificate');
-  assert.ok(certs.every((c) => c.category === 'certificate'));
+  assert.equal(certs.length, 0);
 });
 
 test('createAchievementRecord sanitizes unsafe URLs and populates fallbacks cleanly', () => {

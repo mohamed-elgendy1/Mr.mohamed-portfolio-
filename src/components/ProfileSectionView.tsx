@@ -241,8 +241,8 @@ export function ProfileSectionView({
       heading: t.sections.mathPhilosophyHeading,
       body: pickText(profile.teachingPhilosophy, lang),
       browseLabel: t.sections.mathBrowseProjects,
-      targetCategory: 'all',
-      relatedCategories: ['nearpod', 'canva-lessons', 'pdf-resources'],
+      targetCategory: 'math-lessons',
+      relatedCategories: ['math-lessons', 'stem-diploma', 'google-ai-studio'],
     },
     'ai-technology': {
       objectId: 'laptop',
@@ -252,7 +252,7 @@ export function ProfileSectionView({
       body: pickText(profile.aiPhilosophy, lang),
       browseLabel: t.sections.aiBrowseProjects,
       targetCategory: 'google-ai-studio',
-      relatedCategories: ['google-ai-studio', 'notebooklm', 'canvas-lms'],
+      relatedCategories: ['google-ai-studio', 'math-lessons', 'research'],
     },
     'design-gallery': {
       objectId: 'drawing-tools',
@@ -262,7 +262,7 @@ export function ProfileSectionView({
       body: pickText(profile.designApproach, lang),
       browseLabel: t.sections.designBrowseProjects,
       targetCategory: 'canva-designs',
-      relatedCategories: ['canva-designs', 'canva-lessons', 'canva-games'],
+      relatedCategories: ['canva-designs', 'presentations', 'stem-diploma'],
     },
     presentations: {
       objectId: 'presentation-board',
@@ -272,7 +272,7 @@ export function ProfileSectionView({
       body: pickText(profile.presentationApproach, lang),
       browseLabel: t.sections.presentationsBrowseProjects,
       targetCategory: 'presentations',
-      relatedCategories: ['presentations', 'nearpod', 'canva-lessons'],
+      relatedCategories: ['presentations', 'canva-designs', 'research'],
     },
     resources: {
       objectId: 'documents',
@@ -281,8 +281,8 @@ export function ProfileSectionView({
       heading: t.sections.resourcesTitle,
       body: t.sections.storageNote,
       browseLabel: t.sections.mathBrowseProjects,
-      targetCategory: 'pdf-resources',
-      relatedCategories: ['pdf-resources', 'canvas-lms', 'notebooklm'],
+      targetCategory: 'all',
+      relatedCategories: ['math-lessons', 'stem-diploma', 'research'],
     },
   };
 

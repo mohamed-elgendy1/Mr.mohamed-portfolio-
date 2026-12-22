@@ -111,12 +111,12 @@ export const SCENE_OBJECTS: SceneObjectMeta[] = [
       ar: 'مكتبة الشجرة',
     },
     shortDescription: {
-      en: 'Explore all nine structured project shelves spanning Nearpod, Canva, NotebookLM, Google AI Studio, Canvas LMS, presentations, and PDF resources.',
-      ar: 'استكشف جميع أرفف المشاريع التسعة التي تشمل Nearpod و Canva و NotebookLM و Google AI Studio و Canvas LMS والعروض وملفات PDF.',
+      en: 'Explore organized project shelves spanning mathematics lessons, STEM Diploma coursework, research reports, visual design, presentations, and educational technology.',
+      ar: 'استكشف أرفف المشاريع المنظّمة التي تشمل دروس الرياضيات ومساقات دبلوم STEM والأبحاث والتصميم البصري والعروض وتقنية التعليم.',
     },
     overlayNote: {
-      en: 'Educational Projects · 9 organized categories',
-      ar: 'المشاريع التعليمية · 9 فئات منظّمة',
+      en: 'Educational Projects · Indexed archive',
+      ar: 'المشاريع التعليمية · أرشيف مفهرس',
     },
     tooltipAnchor: { xPct: 79, yPct: 22 },
     mobileOrder: 6,
@@ -143,6 +143,36 @@ export const SCENE_OBJECTS: SceneObjectMeta[] = [
 ];
 
 export const PROJECT_CATEGORIES: ProjectCategoryMeta[] = [
+  {
+    id: 'math-lessons',
+    shortLabel: 'Math Lessons',
+    label: { en: 'Math Lessons', ar: 'دروس الرياضيات' },
+    description: {
+      en: 'STEM high school mathematics lesson plans, modeling activities, and bilingual glossaries.',
+      ar: 'خطط دروس الرياضيات لمدارس STEM، وأنشطة النمذجة، وقواميس المصطلحات ثنائية اللغة.',
+    },
+    accentColor: '#65A30D',
+  },
+  {
+    id: 'stem-diploma',
+    shortLabel: 'STEM Diploma',
+    label: { en: 'STEM Diploma', ar: 'دبلوم STEM' },
+    description: {
+      en: 'Professional STEM Diploma essays, school comparisons, and documented field visits to Minya STEM School.',
+      ar: 'مقالات وتقارير الدبلوم المهني في STEM والمقارنات التربوية والزيارات الميدانية الموثّقة.',
+    },
+    accentColor: '#2563EB',
+  },
+  {
+    id: 'research',
+    shortLabel: 'Research',
+    label: { en: 'Research & Reports', ar: 'الأبحاث والتقارير' },
+    description: {
+      en: 'Structured educational research reports and analytical papers with cited academic references.',
+      ar: 'أبحاث تربوية وتقارير تحليلية موثّقة بالمراجع الأكاديمية.',
+    },
+    accentColor: '#7C3AED',
+  },
   {
     id: 'nearpod',
     shortLabel: 'Nearpod',

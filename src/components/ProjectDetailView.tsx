@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
+  Eye,
+  EyeOff,
+  FileText,
   Image as ImageIcon,
   Pencil,
   Trash2,
+  X,
 } from 'lucide-react';
 import { PROJECT_CATEGORIES } from '../data/sceneObjects';
 import { translations } from '../data/translations';
@@ -54,6 +60,34 @@ export function ProjectDetailView({
   const [newLinkUrl, setNewLinkUrl] = useState('');
   const [linkError, setLinkError] = useState('');
   const [savedBanner, setSavedBanner] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [previewPdfUrl, setPreviewPdfUrl] = useState<string | null>(null);
+
+  const imageEvidence = project.mediaEvidence.filter((m) => m.type === 'image');
+
+  useEffect(() => {
+    setLightboxIndex(null);
+    setPreviewPdfUrl(null);
+  }, [project.id]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (e.key === 'ArrowRight' && imageEvidence.length > 1) {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + (isRtl ? -1 : 1) + imageEvidence.length) % imageEvidence.length
+        );
+      } else if (e.key === 'ArrowLeft' && imageEvidence.length > 1) {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + (isRtl ? 1 : -1) + imageEvidence.length) % imageEvidence.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, imageEvidence.length, isRtl]);
 
   const openEditor = () => {
     setTitle(project.title[lang]);
@@ -76,8 +110,8 @@ export function ProjectDetailView({
     if (!safeUrl) {
       setLinkError(
         lang === 'ar'
-          ? 'يرجى إدخال رابط صالح يبدأ بـ https:// أو http://'
-          : 'Please enter a valid URL starting with https:// or http://'
+          ? 'يرجى إدخال رابط صالح يبدأ بـ https:// أو http:// أو /assets/'
+          : 'Please enter a valid URL starting with https://, http://, or /assets/'
       );
       return;
     }
@@ -184,6 +218,9 @@ export function ProjectDetailView({
           category={project.category}
           label={catMeta.shortLabel}
           accentColor={catMeta.accentColor}
+          coverImage={imageEvidence[0]?.url}
+          coverFit={imageEvidence[0]?.fit}
+          coverAlt={pickText(project.title, lang)}
         />
 
         <div className="p-6 sm:p-10">
@@ -524,17 +561,52 @@ export function ProjectDetailView({
                       <p>{t.detail.noMediaYet}</p>
                     </div>
                   ) : (
-                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                      {project.mediaEvidence.map((media) => (
-                        <figure
-                          key={media.id}
-                          className="overflow-hidden rounded-xl border border-[var(--color-paper-edge)] bg-[var(--color-paper-warm)] p-4"
-                        >
-                          <figcaption className="text-xs text-[var(--color-ink-muted)]">
-                            {pickText(media.caption, lang)}
-                          </figcaption>
-                        </figure>
-                      ))}
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      {project.mediaEvidence.map((media) => {
+                        const safeMediaUrl = sanitizeExternalUrl(media.url);
+                        const isContain = media.fit === 'contain';
+                        const imgIdx = imageEvidence.findIndex((m) => m.id === media.id);
+                        return (
+                          <figure
+                            key={media.id}
+                            className="overflow-hidden rounded-xl border border-[var(--color-paper-edge)] bg-[var(--color-paper-warm)]"
+                          >
+                            {media.type === 'image' && safeMediaUrl ? (
+                              <button
+                                type="button"
+                                onClick={() => setLightboxIndex(imgIdx >= 0 ? imgIdx : 0)}
+                                aria-label={
+                                  lang === 'ar'
+                                    ? `تكبير الصورة: ${pickText(media.caption, lang)}`
+                                    : `Enlarge image: ${pickText(media.caption, lang)}`
+                                }
+                                className={`group block w-full cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-forest)] ${
+                                  isContain ? 'bg-[#FAF9F5] p-4' : 'bg-[var(--color-surface)]'
+                                }`}
+                              >
+                                <img
+                                  src={safeMediaUrl}
+                                  alt={pickText(media.caption, lang)}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className={`h-56 w-full transition-transform duration-300 group-hover:scale-[1.03] sm:h-64 ${
+                                    isContain ? 'object-contain' : 'object-cover object-top'
+                                  }`}
+                                />
+                              </button>
+                            ) : media.type === 'video' && safeMediaUrl ? (
+                              <video
+                                src={safeMediaUrl}
+                                controls
+                                className="h-56 w-full bg-black object-contain sm:h-64"
+                              />
+                            ) : null}
+                            <figcaption className="border-t border-[var(--color-paper-edge)] p-3.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                              {pickText(media.caption, lang)}
+                            </figcaption>
+                          </figure>
+                        );
+                      })}
                     </div>
                   )}
                 </section>
@@ -548,25 +620,67 @@ export function ProjectDetailView({
                       {t.detail.noLinksYet}
                     </p>
                   ) : (
-                    <ul className="mt-3 space-y-2">
-                      {project.externalLinks.map((link, idx) => {
-                        const safe = sanitizeExternalUrl(link.url);
-                        if (!safe) return null;
-                        return (
-                          <li key={idx}>
-                            <a
-                              href={safe}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-forest)] underline decoration-[var(--color-amber)]/60 underline-offset-4 hover:text-[var(--color-amber)]"
-                            >
-                              <span>{pickText(link.label, lang)}</span>
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                            </a>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                    <div className="mt-4 space-y-4">
+                      <ul className="flex flex-wrap gap-3">
+                        {project.externalLinks.map((link, idx) => {
+                          const safe = sanitizeExternalUrl(link.url);
+                          if (!safe) return null;
+                          const isPdf = safe.toLowerCase().endsWith('.pdf');
+                          const isPreviewOpen = previewPdfUrl === safe;
+                          return (
+                            <li key={idx} className="flex flex-wrap items-center gap-2">
+                              <a
+                                href={safe}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-forest)] px-4 py-2.5 text-xs font-semibold text-[var(--color-paper)] transition-colors hover:bg-[var(--color-forest-deep)]"
+                              >
+                                {isPdf ? (
+                                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                                ) : (
+                                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                                <span>{pickText(link.label, lang)}</span>
+                              </a>
+                              {isPdf && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPreviewPdfUrl((prev) => (prev === safe ? null : safe))
+                                  }
+                                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--color-paper-edge)] bg-[var(--color-paper-warm)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-forest)] transition-colors hover:border-[var(--color-forest)]/50"
+                                >
+                                  {isPreviewOpen ? (
+                                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                                  ) : (
+                                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                  )}
+                                  <span>
+                                    {isPreviewOpen
+                                      ? lang === 'ar'
+                                        ? 'إخفاء المعاينة'
+                                        : 'Hide Preview'
+                                      : lang === 'ar'
+                                        ? 'معاينة الملف هنا'
+                                        : 'Preview PDF'}
+                                  </span>
+                                </button>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+
+                      {previewPdfUrl && (
+                        <div className="overflow-hidden rounded-xl border border-[var(--color-paper-edge)] bg-[var(--color-paper-warm)]">
+                          <iframe
+                            src={previewPdfUrl}
+                            title={pickText(project.title, lang)}
+                            className="h-[520px] w-full bg-white"
+                          />
+                        </div>
+                      )}
+                    </div>
                   )}
                 </section>
 
@@ -583,6 +697,90 @@ export function ProjectDetailView({
           )}
         </div>
       </div>
+
+      {/* Accessible Image Gallery Lightbox */}
+      {lightboxIndex !== null && imageEvidence[lightboxIndex] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={pickText(imageEvidence[lightboxIndex].caption, lang)}
+          onClick={() => setLightboxIndex(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-xs sm:p-8"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(null)}
+            aria-label={t.overlay.close}
+            className="absolute top-4 end-4 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          {imageEvidence.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex(
+                    (lightboxIndex - 1 + imageEvidence.length) % imageEvidence.length
+                  );
+                }}
+                aria-label={lang === 'ar' ? 'الصورة السابقة' : 'Previous image'}
+                className="absolute start-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 sm:start-6"
+              >
+                {isRtl ? (
+                  <ChevronRight className="h-6 w-6" aria-hidden="true" />
+                ) : (
+                  <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex((lightboxIndex + 1) % imageEvidence.length);
+                }}
+                aria-label={lang === 'ar' ? 'الصورة التالية' : 'Next image'}
+                className="absolute end-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 sm:end-6"
+              >
+                {isRtl ? (
+                  <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="h-6 w-6" aria-hidden="true" />
+                )}
+              </button>
+            </>
+          )}
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[90vh] max-w-5xl flex-col items-center overflow-hidden rounded-2xl bg-[#161616] shadow-2xl"
+          >
+            <div
+              className={`flex max-h-[75vh] w-full items-center justify-center overflow-auto ${
+                imageEvidence[lightboxIndex].fit === 'contain' ? 'bg-[#FAF9F5] p-6' : 'bg-black'
+              }`}
+            >
+              <img
+                src={sanitizeExternalUrl(imageEvidence[lightboxIndex].url) ?? ''}
+                alt={pickText(imageEvidence[lightboxIndex].caption, lang)}
+                className="max-h-[72vh] w-auto max-w-full object-contain"
+              />
+            </div>
+            <div className="flex w-full items-center justify-between gap-4 border-t border-white/10 px-5 py-3.5 text-xs text-white/90">
+              <p className="leading-relaxed">
+                {pickText(imageEvidence[lightboxIndex].caption, lang)}
+              </p>
+              {imageEvidence.length > 1 && (
+                <span className="shrink-0 tabular-nums text-white/60 ltr-inline">
+                  {lightboxIndex + 1} / {imageEvidence.length}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
