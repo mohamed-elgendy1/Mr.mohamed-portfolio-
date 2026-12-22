@@ -69,10 +69,42 @@ const DISPLAY_DURATION_MS = 12000;
 const EXIT_ANIM_MS = 380;
 const BASE_CHAR_DELAY_MS = 22;
 const PUNCT_CHAR_DELAY_MS = 95;
+const PAUSE_CHARS = new Set(['.', '!', '،', ',', '؛', ':', '·']);
+
+/**
+ * Splits text into visual grapheme clusters so Arabic letters with combining marks
+ * (e.g. أهلًا، مرحبًا) reveal cleanly without breaking shaping or flickering.
+ */
+function splitGraphemes(text: string): string[] {
+  const SegmenterCtor = (
+    Intl as unknown as {
+      Segmenter?: new (
+        locales?: string | string[],
+        options?: { granularity?: 'grapheme' | 'word' | 'sentence' }
+      ) => { segment: (input: string) => Iterable<{ segment: string }> };
+    }
+  ).Segmenter;
+
+  if (typeof SegmenterCtor === 'function') {
+    const seg = new SegmenterCtor(undefined, { granularity: 'grapheme' });
+    return Array.from(seg.segment(text), (part) => part.segment);
+  }
+
+  // Fallback: keep combining marks attached to their preceding base character
+  const clusters: string[] = [];
+  for (const ch of Array.from(text)) {
+    if (/\p{M}/u.test(ch) && clusters.length > 0) {
+      clusters[clusters.length - 1] += ch;
+    } else {
+      clusters.push(ch);
+    }
+  }
+  return clusters;
+}
 
 /**
  * Editorial About introduction panel showing Mohamed Alaa's full-color portrait
- * beside a progressive computer-style typewriter reveal with Skip and Continue controls.
+ * beside a smooth, zero-reflow, GPU-isolated typewriter reveal with Skip and Continue controls.
  */
 export function WelcomeIntroPanel({
   lang,
@@ -94,98 +126,206 @@ export function WelcomeIntroPanel({
     () => [copy.heading, copy.subtitle, ...copy.paragraphs],
     [copy.heading, copy.subtitle, copy.paragraphs]
   );
-  const totalChars = useMemo(
-    () => segments.reduce((sum, s) => sum + s.length, 0),
+
+  const graphemeSegments = useMemo(
+    () => segments.map((s) => splitGraphemes(s)),
     [segments]
   );
 
-  const [typedCount, setTypedCount] = useState<number>(() => {
+  const totalClusters = useMemo(
+    () => graphemeSegments.reduce((sum, list) => sum + list.length, 0),
+    [graphemeSegments]
+  );
+
+  const [typingDone, setTypingDone] = useState<boolean>(() => {
     if (
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ) {
-      return totalChars;
+      return true;
     }
-    return 0;
+    return false;
   });
 
-  const typingDone = typedCount >= totalChars;
-
+  const textRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const caretRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const activeCaretIdxRef = useRef<number>(-1);
+  const typeRafRef = useRef<number | null>(null);
+  const typingFinishedRef = useRef<boolean>(typingDone);
   const remainingRef = useRef(DISPLAY_DURATION_MS);
   const startedAtRef = useRef<number>(Date.now());
   const exitTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
-  const typeTimerRef = useRef<number | null>(null);
 
-  // Reset typewriter cleanly when switching language while open
+  const onStopAudioRef = useRef(onStopAudio);
+  onStopAudioRef.current = onStopAudio;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const setCaretAt = (segIdx: number) => {
+    const prevIdx = activeCaretIdxRef.current;
+    if (prevIdx === segIdx) return;
+    if (prevIdx >= 0) {
+      const prevEl = caretRefs.current[prevIdx];
+      if (prevEl) prevEl.style.display = 'none';
+    }
+    if (segIdx >= 0) {
+      const nextEl = caretRefs.current[segIdx];
+      if (nextEl) nextEl.style.display = 'inline-block';
+    }
+    activeCaretIdxRef.current = segIdx;
+  };
+
+  const revealAllImmediately = () => {
+    if (typeRafRef.current !== null) {
+      window.cancelAnimationFrame(typeRafRef.current);
+      typeRafRef.current = null;
+    }
+    segments.forEach((seg, idx) => {
+      const el = textRefs.current[idx];
+      if (el && el.textContent !== seg) {
+        el.textContent = seg;
+      }
+    });
+    setCaretAt(-1);
+    if (!typingFinishedRef.current) {
+      typingFinishedRef.current = true;
+      setTypingDone(true);
+    }
+  };
+
+  // Drive typewriter via requestAnimationFrame + direct textContent writes:
+  // zero React re-renders per character and zero layout reflows (phantom sizers lock dimensions).
   useEffect(() => {
+    if (phase === 'exiting') return;
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    setTypedCount(prefersReduced ? totalChars : 0);
-  }, [lang, totalChars]);
 
-  // Progressive computer-style typewriter character loop
-  useEffect(() => {
-    if (phase === 'exiting' || typedCount >= totalChars) return;
-
-    let cursor = typedCount;
-    let currentChar = '';
-    for (const seg of segments) {
-      if (cursor < seg.length) {
-        currentChar = seg[cursor];
-        break;
-      }
-      cursor -= seg.length;
+    if (prefersReduced) {
+      revealAllImmediately();
+      return;
     }
 
-    const isPauseChar = ['.', '!', '،', ',', '؛', ':', '·'].includes(currentChar);
-    const delay = isPauseChar ? PUNCT_CHAR_DELAY_MS : BASE_CHAR_DELAY_MS;
+    // Reset DOM text cleanly for current language
+    typingFinishedRef.current = false;
+    setTypingDone(false);
+    segments.forEach((_, idx) => {
+      const el = textRefs.current[idx];
+      if (el) el.textContent = '';
+      const caretEl = caretRefs.current[idx];
+      if (caretEl) caretEl.style.display = 'none';
+    });
+    activeCaretIdxRef.current = -1;
+    setCaretAt(0);
 
-    typeTimerRef.current = window.setTimeout(() => {
-      setTypedCount((prev) => Math.min(totalChars, prev + 1));
-    }, delay);
+    const buffers = segments.map(() => '');
+    let segIdx = 0;
+    let charIdx = 0;
+    let globalDone = 0;
+    let lastTime = performance.now();
+    let accumulator = 0;
+    let nextDelay = BASE_CHAR_DELAY_MS;
+
+    const step = (now: number) => {
+      if (typingFinishedRef.current) return;
+
+      // Clamp frame delta so background tab switches never freeze or burst excessively
+      const dt = Math.min(80, Math.max(0, now - lastTime));
+      lastTime = now;
+      accumulator += dt;
+
+      let dirtyFrom = -1;
+      let dirtyTo = -1;
+
+      while (accumulator >= nextDelay && segIdx < graphemeSegments.length) {
+        accumulator -= nextDelay;
+        const clusterList = graphemeSegments[segIdx];
+        const cluster = clusterList[charIdx] ?? '';
+
+        buffers[segIdx] += cluster;
+        if (dirtyFrom === -1) dirtyFrom = segIdx;
+        dirtyTo = segIdx;
+
+        charIdx += 1;
+        globalDone += 1;
+
+        const trimmed = cluster.trim();
+        nextDelay =
+          trimmed.length === 1 && PAUSE_CHARS.has(trimmed)
+            ? PUNCT_CHAR_DELAY_MS
+            : BASE_CHAR_DELAY_MS;
+
+        if (charIdx >= clusterList.length) {
+          segIdx += 1;
+          charIdx = 0;
+          while (segIdx < graphemeSegments.length && graphemeSegments[segIdx].length === 0) {
+            segIdx += 1;
+          }
+          if (segIdx < graphemeSegments.length) {
+            setCaretAt(segIdx);
+          }
+        }
+      }
+
+      if (dirtyFrom !== -1) {
+        for (let i = dirtyFrom; i <= dirtyTo; i += 1) {
+          const textEl = textRefs.current[i];
+          if (textEl) textEl.textContent = buffers[i];
+        }
+      }
+
+      if (globalDone >= totalClusters || segIdx >= graphemeSegments.length) {
+        setCaretAt(-1);
+        typingFinishedRef.current = true;
+        setTypingDone(true);
+        typeRafRef.current = null;
+        return;
+      }
+
+      typeRafRef.current = window.requestAnimationFrame(step);
+    };
+
+    typeRafRef.current = window.requestAnimationFrame(step);
 
     return () => {
-      if (typeTimerRef.current !== null) {
-        window.clearTimeout(typeTimerRef.current);
-        typeTimerRef.current = null;
+      if (typeRafRef.current !== null) {
+        window.cancelAnimationFrame(typeRafRef.current);
+        typeRafRef.current = null;
       }
     };
-  }, [phase, typedCount, totalChars, segments]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, segments, graphemeSegments, totalClusters]);
 
   const handleSkip = () => {
-    if (typeTimerRef.current !== null) {
-      window.clearTimeout(typeTimerRef.current);
-      typeTimerRef.current = null;
-    }
-    setTypedCount(totalChars);
+    revealAllImmediately();
   };
 
   const handleContinue = () => {
-    if (typeTimerRef.current !== null) {
-      window.clearTimeout(typeTimerRef.current);
-      typeTimerRef.current = null;
+    if (typeRafRef.current !== null) {
+      window.cancelAnimationFrame(typeRafRef.current);
+      typeRafRef.current = null;
     }
-    onStopAudio();
-    onClose();
+    onStopAudioRef.current();
+    onCloseRef.current();
     onOpenAbout();
   };
 
   const beginExit = () => {
     setPhase((curr) => {
       if (curr === 'exiting') return curr;
-      onStopAudio();
-      if (typeTimerRef.current !== null) {
-        window.clearTimeout(typeTimerRef.current);
-        typeTimerRef.current = null;
+      onStopAudioRef.current();
+      if (typeRafRef.current !== null) {
+        window.cancelAnimationFrame(typeRafRef.current);
+        typeRafRef.current = null;
       }
       if (exitTimerRef.current !== null) {
         window.clearTimeout(exitTimerRef.current);
         exitTimerRef.current = null;
       }
       closeTimerRef.current = window.setTimeout(() => {
-        onClose();
+        onCloseRef.current();
       }, EXIT_ANIM_MS);
       return 'exiting';
     });
@@ -198,7 +338,7 @@ export function WelcomeIntroPanel({
     });
     return () => {
       window.cancelAnimationFrame(raf);
-      if (typeTimerRef.current !== null) window.clearTimeout(typeTimerRef.current);
+      if (typeRafRef.current !== null) window.cancelAnimationFrame(typeRafRef.current);
       if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
       if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     };
@@ -241,34 +381,32 @@ export function WelcomeIntroPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Slice visible text for each segment and identify which segment currently holds the caret
-  let remaining = typedCount;
-  let activeSegIdx = -1;
-  const visibleSlices = segments.map((seg, idx) => {
-    if (remaining <= 0) {
-      if (activeSegIdx === -1 && !typingDone && idx === 0) activeSegIdx = 0;
-      return '';
-    }
-    if (remaining < seg.length) {
-      activeSegIdx = idx;
-      const sliced = seg.slice(0, remaining);
-      remaining = 0;
-      return sliced;
-    }
-    remaining -= seg.length;
-    if (remaining === 0 && idx < segments.length - 1 && !typingDone) {
-      activeSegIdx = idx;
-    }
-    return seg;
-  });
-
-  const renderCaret = (segIdx: number) =>
-    !typingDone && activeSegIdx === segIdx ? (
+  const renderStackedSegment = (segIdx: number, fullText: string) => (
+    <span className="grid">
+      {/* Invisible sizer locks exact wrapped width & height so panel never jumps while typing */}
       <span
         aria-hidden="true"
-        className="ms-0.5 inline-block h-[1em] w-[2px] animate-pulse bg-[#FF8340] align-[-0.14em]"
-      />
-    ) : null;
+        className="pointer-events-none invisible col-start-1 row-start-1 select-none"
+      >
+        {fullText}
+      </span>
+      <span className="col-start-1 row-start-1">
+        <span
+          ref={(el) => {
+            textRefs.current[segIdx] = el;
+          }}
+        />
+        <span
+          ref={(el) => {
+            caretRefs.current[segIdx] = el;
+          }}
+          aria-hidden="true"
+          style={{ display: 'none' }}
+          className="typewriter-caret ms-0.5 inline-block h-[0.95em] w-[2px] bg-[#FF8340] align-[-0.12em]"
+        />
+      </span>
+    </span>
+  );
 
   const isShown = phase === 'visible';
 
@@ -286,12 +424,12 @@ export function WelcomeIntroPanel({
         onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}
         onBlurCapture={() => setPaused(false)}
-        className={`pointer-events-auto relative w-full max-w-[700px] overflow-hidden rounded-2xl border border-[#2E2E2E] bg-[#1F1F1F] text-[#F5F5F5] shadow-[0_26px_64px_-22px_rgba(0,0,0,0.72)] transition-all duration-[380ms] ease-out ${
+        className={`pointer-events-auto relative w-full max-w-[700px] overflow-hidden rounded-2xl border border-[#383838] bg-[#1F1F1F] text-[#F5F5F5] shadow-xl transition-[transform,opacity] duration-[320ms] ease-out [contain:layout_paint_style] ${
           isShown
-            ? 'translate-y-0 scale-100 opacity-100'
+            ? 'translate-y-0 opacity-100'
             : phase === 'exiting'
-              ? 'translate-y-5 scale-[0.985] opacity-0'
-              : 'translate-y-6 scale-[0.985] opacity-0'
+              ? 'translate-y-4 opacity-0'
+              : 'translate-y-4 opacity-0'
         }`}
       >
         {/* Top subtle #FF8340 hairline accent */}
@@ -307,13 +445,14 @@ export function WelcomeIntroPanel({
             onClick={handleContinue}
             data-testid="welcome-photo-button"
             aria-label={lang === 'ar' ? 'فتح صفحة عني — محمد علاء' : 'Open About Me — Mohamed Alaa'}
-            className="group relative mx-auto flex h-[126px] w-[126px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-xl border border-[#2E2E2E] bg-[#171717] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF8340] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8340] sm:mx-0 sm:h-auto sm:w-[152px]"
+            className="group relative mx-auto flex h-[126px] w-[126px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-xl border border-[#2E2E2E] bg-[#171717] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#FF8340] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8340] sm:mx-0 sm:h-auto sm:w-[152px]"
           >
             <img
               src={CHARACTER_ARTWORK_PATH}
               alt={copy.photoAlt}
+              decoding="async"
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.03]"
+              className="pointer-events-none h-full w-full select-none object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.03]"
             />
             <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-[#171717]/88 py-1.5 text-[10.5px] font-semibold tracking-wide text-[#FF8340] transition-colors group-hover:bg-[#FF8340] group-hover:text-[#171717]">
               <span>{copy.photoHint}</span>
@@ -325,17 +464,15 @@ export function WelcomeIntroPanel({
           <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div>
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h2
                     id="welcome-intro-heading"
-                    className="font-display min-h-[1.5rem] text-lg font-semibold tracking-wide text-[#F5F5F5] sm:min-h-[1.75rem] sm:text-[21px]"
+                    className="font-display text-lg font-semibold tracking-wide text-[#F5F5F5] sm:text-[21px]"
                   >
-                    {visibleSlices[0]}
-                    {renderCaret(0)}
+                    {renderStackedSegment(0, copy.heading)}
                   </h2>
-                  <p className="mt-0.5 min-h-[1rem] text-[11px] font-medium tracking-[0.04em] text-[#FF8340]">
-                    {visibleSlices[1]}
-                    {renderCaret(1)}
+                  <p className="mt-0.5 text-[11px] font-medium tracking-[0.04em] text-[#FF8340]">
+                    {renderStackedSegment(1, copy.subtitle)}
                   </p>
                 </div>
 
@@ -363,18 +500,10 @@ export function WelcomeIntroPanel({
                 </div>
               </div>
 
-              <div className="mt-2.5 min-h-[108px] space-y-1.5 text-[12.5px] leading-[1.6] text-[#F5F5F5]/88 sm:text-[13px]">
-                {copy.paragraphs.map((_, i) => {
-                  const segIdx = i + 2;
-                  const text = visibleSlices[segIdx];
-                  if (!text && activeSegIdx !== segIdx) return null;
-                  return (
-                    <p key={i}>
-                      {text}
-                      {renderCaret(segIdx)}
-                    </p>
-                  );
-                })}
+              <div className="mt-2.5 space-y-1.5 text-[12.5px] leading-[1.6] text-[#F5F5F5]/88 sm:text-[13px]">
+                {copy.paragraphs.map((paragraph, i) => (
+                  <p key={i}>{renderStackedSegment(i + 2, paragraph)}</p>
+                ))}
               </div>
             </div>
 

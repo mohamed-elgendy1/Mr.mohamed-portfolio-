@@ -97,8 +97,8 @@ const NEWSPAPER_FOLD_DURATION_MS = 650;
 const CAT_MEOW_ANIM_MS = 1350;
 const CAT_STAGE_ANIM_MS = 1150;
 const CAMERA_FLASH_MS = 240;
-const HUB_READING_IMAGE = '/src/assets/images/hub_day_reading_v15_1797932919865.jpg';
-const HUB_NIGHT_READING_IMAGE = '/src/assets/images/hub_night_reading_v15_1797932939002.jpg';
+const HUB_READING_IMAGE = '/src/assets/images/hub_day_reading_v16_1797934796989.jpg';
+const HUB_NIGHT_READING_IMAGE = '/src/assets/images/hub_night_reading_v16_clean_1797934834737.jpg';
 
 export function ImmersiveWorldCanvas({
   lang,
@@ -346,6 +346,10 @@ export function ImmersiveWorldCanvas({
           scheduleRender();
         }
       };
+      dayImg.onerror = () => {
+        if (!active) return;
+        scheduleRender();
+      };
 
       // Preload single unified high-res painting per room (night lighting is composited pixel-aligned!)
       const nightUrl = SIM_ROOMS[id].nightImage;
@@ -363,6 +367,10 @@ export function ImmersiveWorldCanvas({
             scheduleRender();
           }
         };
+        nightImg.onerror = () => {
+          if (!active) return;
+          scheduleRender();
+        };
       }
     }
     const readingImg = new Image();
@@ -377,6 +385,10 @@ export function ImmersiveWorldCanvas({
       if (roomIdRef.current === 'hub') {
         scheduleRender();
       }
+    };
+    readingImg.onerror = () => {
+      if (!active) return;
+      scheduleRender();
     };
 
     if (HUB_NIGHT_READING_IMAGE) {
@@ -393,6 +405,10 @@ export function ImmersiveWorldCanvas({
           scheduleRender();
         }
       };
+      nightReadingImg.onerror = () => {
+        if (!active) return;
+        scheduleRender();
+      };
     }
 
     for (const key of ['knowledge', 'wings', 'verse', 'birds'] as const) {
@@ -407,6 +423,10 @@ export function ImmersiveWorldCanvas({
         }
         scheduleRender();
       };
+      artImg.onerror = () => {
+        if (!active) return;
+        scheduleRender();
+      };
     }
 
     return () => {
@@ -416,9 +436,10 @@ export function ImmersiveWorldCanvas({
 
   // Gentle idle tick so live diegetic wall/digital clocks, starry twilight sky,
   // and the studio cat's peaceful breathing/tail sway stay subtly alive without spinning 60Hz.
+  // Pauses cleanly while the About Me typewriter intro is open to eliminate background flicker.
   useEffect(() => {
     const id = window.setInterval(() => {
-      if (lockedRef.current) return;
+      if (lockedRef.current || welcomeVisibleRef.current) return;
       const room = roomIdRef.current;
       const hasLiveClock = room === 'tech' || room === 'math';
       if (hasLiveClock || isDarkRef.current) {
@@ -427,6 +448,11 @@ export function ImmersiveWorldCanvas({
     }, 450);
     return () => window.clearInterval(id);
   }, [scheduleRender]);
+
+  // Repaint a single crisp frame when About intro opens (to show aura and freeze) or closes (to resume)
+  useEffect(() => {
+    scheduleRender();
+  }, [welcomeVisible, scheduleRender]);
 
   const clearRouteQueue = useCallback(() => {
     routeQueueRef.current = [];
@@ -542,12 +568,16 @@ export function ImmersiveWorldCanvas({
     enterRoom(roomRequest.roomId);
   }, [roomRequest, enterRoom, resetCameraForRoom]);
 
-  // Clear hover label when an object modal locks background interaction
+  // Clear hover label and active gesture state when an object modal locks background interaction
   useEffect(() => {
     if (interactionLocked) {
       hoverRef.current = null;
       setHoverLabel(null);
       pointersRef.current.clear();
+      dragStartRef.current = null;
+      lastDragPointRef.current = null;
+      dragMovedRef.current = false;
+      velocityRef.current = { x: 0, y: 0 };
       setCanvasCursor('grab');
     }
   }, [interactionLocked, setCanvasCursor]);
@@ -710,7 +740,7 @@ export function ImmersiveWorldCanvas({
         drawH,
         nightMix,
         nowPerf,
-        Boolean(prefersReduced)
+        Boolean(prefersReduced) || welcomeVisibleRef.current
       );
 
       // Live directional illumination for the articulated brass desk lamp in Tech & AI Studio (Day & Night!)
@@ -816,8 +846,8 @@ export function ImmersiveWorldCanvas({
 
         // Brief folded newspaper animation moving from Mohamed's hands onto the round coffee table
         if (isHubFolding) {
-          const fromPt = worldPctToScreen(cam, { x: 49.5, y: 65.5 }, { width: natW, height: natH });
-          const toPt = worldPctToScreen(cam, { x: 56.5, y: 83.2 }, { width: natW, height: natH });
+          const fromPt = worldPctToScreen(cam, { x: 48.8, y: 64.0 }, { width: natW, height: natH });
+          const toPt = worldPctToScreen(cam, { x: 56.8, y: 83.2 }, { width: natW, height: natH });
           drawNewspaperFoldTransition(
             ctx,
             fromPt.x,
@@ -840,13 +870,13 @@ export function ImmersiveWorldCanvas({
             nowPerf,
             0.9,
             nightMix,
-            Boolean(prefersReduced)
+            Boolean(prefersReduced) || welcomeVisibleRef.current
           );
         }
 
         // Subtle warm golden aura behind Mohamed while the About intro panel is open
         if (welcomeVisibleRef.current && alpha > 0.5) {
-          const mohSp = worldPctToScreen(cam, { x: 46.5, y: 62.0 }, { width: natW, height: natH });
+          const mohSp = worldPctToScreen(cam, { x: 43.2, y: 62.5 }, { width: natW, height: natH });
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
           const auraR = Math.max(48, drawW * 0.11);
@@ -877,7 +907,7 @@ export function ImmersiveWorldCanvas({
           hoveredId === 'hub-cat',
           meowAge,
           langRef.current,
-          Boolean(prefersReduced),
+          Boolean(prefersReduced) || welcomeVisibleRef.current,
           catStageRef.current,
           stageAge
         );
@@ -1200,7 +1230,19 @@ export function ImmersiveWorldCanvas({
         ctx.fillRect(0, 0, vp.width, vp.height);
       }
 
-      if (needsNextFrame) {
+      // While the About Me typewriter panel is open and camera is idle, freeze background rAF
+      // after painting one crisp static frame so typing never competes with canvas redraws.
+      const freezeForIntro =
+        welcomeVisibleRef.current &&
+        !activePointer &&
+        !transitionActiveRef.current &&
+        !themeFadeActiveRef.current &&
+        !hubLampFadeActiveRef.current &&
+        !newspaperFoldingRef.current &&
+        velocityRef.current.x === 0 &&
+        velocityRef.current.y === 0;
+
+      if (needsNextFrame && !freezeForIntro) {
         rafRef.current = window.requestAnimationFrame(render);
       }
     };
@@ -1366,7 +1408,11 @@ export function ImmersiveWorldCanvas({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (lockedRef.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic pointer capture errors
+    }
     const pt = getLocalPoint(e);
     pointersRef.current.set(e.pointerId, pt);
     velocityRef.current = { x: 0, y: 0 };
@@ -1680,7 +1726,7 @@ export function ImmersiveWorldCanvas({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerLeave}
-        style={{ cursor: 'grab', touchAction: 'none', willChange: 'contents' }}
+        style={{ cursor: 'grab', touchAction: 'none' }}
         className="block h-full w-full"
         data-testid="immersive-world-canvas"
         aria-label={activeRoom.alt}

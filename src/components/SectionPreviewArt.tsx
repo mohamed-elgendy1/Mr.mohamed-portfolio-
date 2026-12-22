@@ -14,7 +14,7 @@ export interface RoomBackdropMeta {
  */
 export const ROOM_BACKDROPS: Record<SceneObjectId, RoomBackdropMeta> = {
   'presentation-board': {
-    image: '/src/assets/images/studio_design_v2_1797784844320.jpg',
+    image: '/src/assets/images/studio_design_v3_1797845380460.jpg',
     alt: 'Calm hand-painted creative design gallery with storyboard easel, framed watercolor art prints, and vintage camera',
     placeName: {
       en: 'Design & Presentations Gallery',
@@ -27,8 +27,8 @@ export const ROOM_BACKDROPS: Record<SceneObjectId, RoomBackdropMeta> = {
     objectPosition: '42% 45%',
   },
   laptop: {
-    image: '/src/assets/images/studio_tech_v2_1797784843164.jpg',
-    alt: 'Curated hand-painted AI and tech studio with silver laptop, drawing tablet, brass desk lamp, and corkboard',
+    image: '/src/assets/images/studio_tech_v4_1797886790979.jpg',
+    alt: 'Curated hand-painted AI and tech studio with silver laptop, drawing tablet, brass desk lamp, live flip calendar, and corkboard',
     placeName: {
       en: 'AI & Tech Studio',
       ar: 'غرفة التقنية والذكاء الاصطناعي',
@@ -40,8 +40,8 @@ export const ROOM_BACKDROPS: Record<SceneObjectId, RoomBackdropMeta> = {
     objectPosition: '50% 50%',
   },
   'math-book': {
-    image: '/src/assets/images/studio_math_v2_1797784841872.jpg',
-    alt: 'Uncluttered sunlit mathematics drafting room with slate chalkboard, spiral parabola sketchbook, brass compass, and set square',
+    image: '/src/assets/images/studio_math_v4_1797886789082.jpg',
+    alt: 'Uncluttered sunlit mathematics drafting room with slate chalkboard, spiral parabola sketchbook, brass compass, live flip calendar, and set square',
     placeName: {
       en: 'Math & Geometry Room',
       ar: 'غرفة الرياضيات والهندسة',
@@ -53,8 +53,8 @@ export const ROOM_BACKDROPS: Record<SceneObjectId, RoomBackdropMeta> = {
     objectPosition: '50% 50%',
   },
   character: {
-    image: '/src/assets/images/studio_hub_v2_1797784840395.jpg',
-    alt: 'Mohamed Alaa relaxing on a sage sofa in his sunlit studio lounge connected to four dedicated wings',
+    image: '/src/assets/images/hub_day_seated_v17_1797935261228.jpg',
+    alt: 'Mohamed Alaa semi-reclined comfortably on a sage sofa clear of the wall frames and clock, with folded prayer rug on the right edge, coffee-table smartphone, half-empty tea glass, and empty dessert plate with crumbs',
     placeName: {
       en: 'Living Room Lounge',
       ar: 'الصالة الرئيسية',
@@ -66,7 +66,7 @@ export const ROOM_BACKDROPS: Record<SceneObjectId, RoomBackdropMeta> = {
     objectPosition: '50% 56%',
   },
   'treehouse-library': {
-    image: '/src/assets/images/studio_library_v2_1797784844229.jpg',
+    image: '/src/assets/images/studio_library_v3_1797845378697.jpg',
     alt: 'Double-height hand-painted library overlooking olive hills with tall oak bookshelves and archive desk',
     placeName: {
       en: 'Library & Archive Room',
@@ -79,7 +79,7 @@ export const ROOM_BACKDROPS: Record<SceneObjectId, RoomBackdropMeta> = {
     objectPosition: '55% 42%',
   },
   documents: {
-    image: '/src/assets/images/studio_library_v2_1797784844229.jpg',
+    image: '/src/assets/images/studio_library_v3_1797845378697.jpg',
     alt: 'Hand-painted archive desk with linen folders, rolled blueprints, open ledger book, and brass banker lamp',
     placeName: {
       en: 'Library & Archive Room',
@@ -92,7 +92,7 @@ export const ROOM_BACKDROPS: Record<SceneObjectId, RoomBackdropMeta> = {
     objectPosition: '48% 72%',
   },
   'drawing-tools': {
-    image: '/src/assets/images/studio_design_v2_1797784844320.jpg',
+    image: '/src/assets/images/studio_design_v3_1797845380460.jpg',
     alt: 'Curated creative desk with vintage rangefinder camera, swatch fan, sage ruler, watercolor palette, and brush jar',
     placeName: {
       en: 'Design & Presentations Gallery',

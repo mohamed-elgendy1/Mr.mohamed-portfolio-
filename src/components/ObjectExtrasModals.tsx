@@ -292,11 +292,11 @@ interface GalleryViewerModalProps {
 
 const STUDIO_PLATES = [
   {
-    src: '/src/assets/images/hub_day_seated_v15_1797932894558.jpg',
+    src: '/src/assets/images/hub_day_seated_v17_1797935261228.jpg',
     title: { en: 'Main Lounge', ar: 'الصالة الرئيسية' },
     caption: {
-      en: 'Egyptian plaster tray ceiling with raised pendant lamp, twin side casement windows, single neatly folded prayer rug, coffee-table smartphone, Surah Al-Qasas 28:16 painting, birds-head murmuration print, winged shadow painting, and brass wall clock.',
-      ar: 'سقف جبس متدرج مع مصباح معلق مرتفع، نوافذ جانبية متقابلة، سجادة صلاة واحدة مطوية بشكل منظم، هاتف على الطاولة، لوحة سورة القصص ٢٨:١٦، لوحة ظل الطيور، لوحة الأجنحة، وساعة حائط نحاسية.',
+      en: 'Egyptian plaster tray ceiling with raised pendant lamp, twin side casement windows, Mohamed Alaa semi-reclined clear of all wall frames, single folded prayer rug on the right sofa edge, coffee-table smartphone, folded broadsheet newspaper, half-empty tea glass, empty dessert plate with crumbs, Surah Al-Qasas 28:16 painting, birds-head murmuration print, winged shadow painting, and brass wall clock.',
+      ar: 'سقف جبس متدرج مع مصباح معلق مرتفع، نوافذ جانبية متقابلة، أ. محمد علاء مستلقي باسترخاء بعيداً عن اللوحات والساعة، سجادة صلاة مطوية واحدة على طرف الكنبة الأيمن، هاتف وجريدة ورقية مطوية على الطاولة مع كوب شاي لنصفه وطبق حلوى فارغ، لوحة سورة القصص ٢٨:١٦، لوحة ظل الطيور، لوحة الأجنحة، وساعة حائط نحاسية.',
     },
   },
   {
@@ -333,10 +333,18 @@ const STUDIO_PLATES = [
   },
   {
     src: '/src/assets/images/studio_tech_v4_1797886790979.jpg',
-    title: { en: 'AI & Technology Studio', ar: 'استوديو الذكاء الاصطناعي والتقنية' },
+    title: { en: 'AI & Technology Studio · Daylight', ar: 'استوديو الذكاء الاصطناعي والتقنية · نهاراً' },
     caption: {
       en: 'Minimalist walnut study desk with articulated brass lamp, live bicycle flip calendar, drawing tablet, and calm corkboard.',
       ar: 'مكتب عمل هادئ مع مصباح نحاسي والتقويم المكتبي المباشر ولوحة رسم ولوحة أفكار.',
+    },
+  },
+  {
+    src: '/src/assets/images/tech_night_aligned_v4_1797935258144.jpg',
+    title: { en: 'AI & Technology Studio · Night', ar: 'استوديو الذكاء الاصطناعي والتقنية · ليلاً' },
+    caption: {
+      en: 'Deep moonlit indigo night outside the casement windows, dim lounge doorway, cool twilight desk shadows, and optional warm brass lamp.',
+      ar: 'ليلة هادئة مقمرة خارج النوافذ مع ظلال مسائية باردة وإضاءة خافتة في الصالة ومصباح مكتب نحاسي.',
     },
   },
 ];

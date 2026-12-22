@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { playPaperRustleSound } from '../utils/studioAudio';
 
 interface NewspaperModalProps {
@@ -8,11 +8,11 @@ interface NewspaperModalProps {
   onClose: () => void;
 }
 
-type ArticleSection = 'markets' | 'gold' | 'mathematics' | 'technology';
+type BroadsheetPage = 1 | 2 | 3 | 4 | 5;
 
 interface BroadsheetArticle {
   id: string;
-  section: ArticleSection;
+  page: BroadsheetPage;
   kicker: string;
   headline: string;
   deck: string;
@@ -22,92 +22,106 @@ interface BroadsheetArticle {
   caption: string;
   pullQuote: string;
   paragraphs: string[];
-  plateKind: 'markets' | 'gold' | 'math' | 'tech';
-  briefNote: string;
+  plateKind: 'world' | 'economy' | 'business' | 'tech' | 'math';
 }
 
-const ARTICLES: BroadsheetArticle[] = [
-  {
-    id: 'markets-treasury-shift',
-    section: 'markets',
-    kicker: 'ECONOMICS & FINANCIAL MARKETS',
-    headline: 'Global Bond Yields Steady as Central Banks Signal Patient Autumn Policy',
-    deck: 'Institutional desks rebalance toward intermediate maturities while European and Asian manufacturing indices point to gradual recovery.',
+const ARTICLES: Record<string, BroadsheetArticle> = {
+  'world-stem-labs': {
+    id: 'world-stem-labs',
+    page: 2,
+    kicker: 'WORLD & GLOBAL EDUCATION',
+    headline: 'Public Schools Expand Visual Mathematics Studios to Spark Everyday Discovery',
+    deck: 'Educators across Europe, Asia, and the Middle East pair hands-on modeling labs with clear geometric storytelling to deepen conceptual mastery.',
+    byline: 'By Nadia Mansour, Education Desk',
+    dateline: 'CAIRO',
+    readTime: '4 min read',
+    caption: 'Fig. 1 — Architectural classroom study pairing open drafting boards with daylight geometry stations.',
+    pullQuote: '“When students can sketch, bend, and test an equation on the table, mathematics stops feeling like memorization.”',
+    plateKind: 'world',
+    paragraphs: [
+      'A growing wave of secondary schools is redesigning traditional lecture rooms into tactile mathematics and science studios where visual intuition comes before symbolic drill. Early district evaluations show stronger retention in algebra, spatial geometry, and multi-step modeling when learners alternate between paper proofs and interactive simulations.',
+      'Teachers leading the shift emphasize that clear visual structure lowers anxiety for newcomers while still challenging advanced learners to construct original justifications. Rather than rushing through isolated formulas, cohorts spend dedicated sessions translating real architectural arches, sound waves, and orbital paths into clean algebraic models.',
+      'Publishers and open-source curriculum teams have responded with bilingual resource banks, printable folding diagrams, and low-bandwidth classroom applets designed to run smoothly on modest school tablets. Administrators note that sharing annotated teacher guides cuts preparation hours significantly across busy departments.',
+      'Educational researchers caution that physical tools still require thoughtful facilitation: the strongest gains appear when instructors pause to ask why a curve bends rather than simply confirming a final numeric answer.',
+    ],
+  },
+  'economy-global-outlook': {
+    id: 'economy-global-outlook',
+    page: 5,
+    kicker: 'ECONOMY NEWS & MARKETS',
+    headline: 'Steady Real Rates Restore Long-Horizon Planning in Research & Infrastructure',
+    deck: 'Sovereign bond yields hold within a narrow autumn band as manufacturing indices and trade freight routes normalize steadily.',
     byline: 'By Claire Aldridge, Economics Correspondent',
     dateline: 'LONDON',
     readTime: '4 min read',
-    caption: 'Fig. 1 — Sovereign ten-year yield curves and quarterly industrial output trend lines across G7 economies.',
-    pullQuote: '“Predictability in real rates is quietly restoring long-horizon capital planning across infrastructure and industrial sectors.”',
-    plateKind: 'markets',
-    briefNote: 'Shipping freight benchmarks eased 2.1% on Atlantic routes as port turnaround times returned to pre-disruption averages.',
+    caption: 'Fig. 2 — Quarterly sovereign yield curves and industrial output momentum across major economies.',
+    pullQuote: '“Predictability in financing costs is quietly encouraging multi-year investment in clean energy grids and university labs.”',
+    plateKind: 'economy',
     paragraphs: [
-      'Government bond markets opened the week in measured trading after policymakers in Frankfurt, London, and Washington reaffirmed a data-dependent stance on benchmark borrowing costs. Ten-year sovereign yields held within a narrow six-basis-point corridor, reflecting growing consensus that disinflationary momentum remains broadly intact despite resilient services employment.',
-      'Equity benchmarks across major financial centers traded modestly higher, led by industrial automation firms, regional utilities, and logistics operators benefiting from lower energy input volatility. Analysts noted that corporate balance sheets entered the quarter with higher average debt maturities than in prior tightening cycles, softening refinancing pressure on mid-cap issuers.',
-      'Foreign-exchange desks reported calm volumes in the euro and yen against the dollar, with sovereign treasury auctions drawing healthy bid-to-cover ratios from pension funds and overseas reserve managers. Economists surveyed by the Financial Review expect global trade growth to edge upward as inventory restocking resumes across semiconductor and precision-machinery supply chains.',
-      'In energy markets, benchmark crude futures settled slightly lower following updated seasonal demand projections and steady maritime exports. Market strategists emphasized that steady borrowing expectations, paired with moderated commodity transport costs, are giving CFOs firmer visibility heading into annual capital expenditure budgets.',
+      'Government bond markets opened the week in measured trading after central banks reaffirmed a patient, data-dependent posture on benchmark rates. Ten-year sovereign yields held inside a tight corridor, reinforcing market expectations that disinflationary progress remains durable.',
+      'Logistics benchmarks eased slightly on major maritime routes as port turnaround times returned toward long-run averages, softening input cost pressure for hardware makers and laboratory equipment suppliers. Industrial automation firms and regional utilities led modest equity gains.',
+      'Chief financial officers surveyed across mid-sized technology and engineering enterprises reported healthier balance-sheet visibility, enabling deferred capital projects in testing facilities, fiber infrastructure, and vocational training academies to move back onto quarterly schedules.',
+      'Energy desks noted balanced seasonal inventories alongside rising grid-scale storage additions, reducing abrupt price swings heading into the winter quarter.',
     ],
   },
-  {
-    id: 'gold-bullion-reserves',
-    section: 'gold',
-    kicker: 'GOLD PRICES & BUSINESS NEWS',
-    headline: 'Spot Gold Holds Near Record Territory on Steady Sovereign Reserve Demand',
-    deck: 'Central bank accumulation and jewelry consumption offset mild profit-taking as bullion desks track real interest rate spreads.',
-    byline: 'By David Haddad, Commodities Editor',
+  'business-gold-edtech': {
+    id: 'business-gold-edtech',
+    page: 3,
+    kicker: 'WORLD BUSINESS & COMMODITIES',
+    headline: 'Reserve Demand Anchors Gold While Digital Learning Platforms Show Profitable Growth',
+    deck: 'Central bank accumulation underpins bullion pricing as independent educational software studios prioritize focused, distraction-free tools.',
+    byline: 'By David Haddad, Business Editor',
     dateline: 'ZURICH',
     readTime: '3 min read',
-    caption: 'Fig. 2 — Refined bullion bars logged in Zurich vaults alongside rolling twelve-month central bank reserve acquisitions.',
-    pullQuote: '“Physical demand from emerging-market central banks has placed a remarkably durable floor beneath spot bullion pricing.”',
-    plateKind: 'gold',
-    briefNote: 'Major Swiss refineries reported brisk turnover in cast kilobars destined for Asian institutional vaults during the second quarter.',
+    caption: 'Fig. 3 — Rolling twelve-month reserve accumulation paired with quarterly index volatility.',
+    pullQuote: '“Quiet, durable software built around real classroom workflows is outperforming ad-driven platforms.”',
+    plateKind: 'business',
     paragraphs: [
-      'Gold prices consolidated near historic highs on Tuesday as sustained central bank purchases balanced modest institutional profit-taking following last week’s rally. Spot bullion traded firmly above key technical support in early European dealings, aided by steady physical inflows into allocated vault storage in Zurich and Singapore.',
-      'Trade figures released by precious-metals clearing houses show reserve managers across fourteen countries added net tonnage to their holdings over the past three months, continuing a multi-year effort to diversify foreign-exchange reserves. Industry analysts observe that sovereign buyers have remained relatively price-insensitive, accumulating on short-lived pullbacks.',
-      'Commercial jewelry fabricators in Mumbai and Istanbul reported firmer wholesale orders ahead of seasonal gifting periods, though retail buyers increasingly favored lighter-weight designs to manage per-piece costs. Meanwhile, mining executives gathering at the annual commodities forum highlighted disciplined capital allocation and higher exploration budgets focused on brownfield expansions.',
-      'Corporate earnings across diversified producers showed healthy free-cash-flow margins as operational power expenses moderated and average realized prices stayed well above all-in sustaining costs. Analysts expect bullion volatility to remain closely tethered to upcoming inflation readings and sovereign bond auction demand.',
+      'Spot gold consolidated near elevated ground this week as steady sovereign reserve purchases offset mild institutional profit-taking. Refineries in Zurich and Singapore recorded brisk demand for allocated vault holdings while jewelry fabricators shifted toward refined lightweight designs.',
+      'Across the global business landscape, educational technology companies entered a more disciplined phase of growth. Rather than chasing viral sign-up spikes, leading studios focused on teacher-friendly authoring tools, clean accessibility, and reliable offline classroom support.',
+      'Annual institutional renewal rates climbed sharpest among tools combining interactive whiteboard sketching, visual lesson decks, and structured PDF study packs without cluttered subscription tiers.',
+      'Analysts expect both tangible safe-haven assets and profitable utility-first software providers to attract resilient capital through the next reporting cycle.',
     ],
   },
-  {
-    id: 'math-geometry-proof',
-    section: 'mathematics',
-    kicker: 'MATHEMATICS & SCIENTIFIC DISCOVERIES',
-    headline: 'Mathematicians Uncover Tighter Bounds for Higher-Dimensional Sphere Packing',
-    deck: 'A collaborative analytical framework blends harmonic analysis with lattice symmetries to narrow a century-old geometric gap.',
-    byline: 'By Dr. Hannah Okafor, Science Desk',
-    dateline: 'CAMBRIDGE',
-    readTime: '5 min read',
-    caption: 'Fig. 3 — Planar projection of dense lattice packing geometry alongside auxiliary radial symmetry contours.',
-    pullQuote: '“What begins as an elegant question about arranging oranges becomes the backbone of error-free deep-space communication.”',
-    plateKind: 'math',
-    briefNote: 'Open lecture notes accompanying the preprint have drawn wide praise from graduate seminars for their clear geometric exposition.',
-    paragraphs: [
-      'An international team of number theorists and geometers has circulated a preprint establishing sharper asymptotic upper bounds on how densely identical spheres can be packed inside higher-dimensional Euclidean spaces. While exact optimal packings are known only in a handful of dimensions, the new derivation trims a stubborn constant that stood largely unchanged for nearly two decades.',
-      'Rather than relying on brute-force computation, the authors construct a family of auxiliary functions inspired by modular forms and Fourier duality. When applied across symmetric lattice projections, these functions rule out large classes of dense non-periodic arrangements with remarkable clarity, echoing classic analytical methods while introducing a nimble inductive step.',
-      'Pure mathematicians welcomed the result for its conceptual economy as much as its numerical improvement. Beyond theoretical curiosity, sphere-packing bounds govern the design of error-correcting codes used across satellite telemetry, optical storage, and low-noise wireless transmissions—where maximizing distance between signal points directly reduces data corruption.',
-      'Independent reviewers caution that full peer verification will take several months, as is standard for dense analytical proofs. Nonetheless, early seminars in Cambridge, Paris, and Cairo have already begun testing whether the new auxiliary framework can sharpen related inequalities in discrete geometry and spectral graph theory.',
-    ],
-  },
-  {
-    id: 'tech-photonic-compute',
-    section: 'technology',
-    kicker: 'TECHNOLOGY & MAJOR SCIENTIFIC DEVELOPMENTS',
-    headline: 'Optical Interconnects Move Closer to Mainstream Supercomputing Racks',
-    deck: 'Laboratory silicon-photonics arrays cut data-center heat dissipation dramatically while maintaining terabit rack-to-rack throughput.',
+  'tech-optical-compute': {
+    id: 'tech-optical-compute',
+    page: 4,
+    kicker: 'TECHNOLOGY NEWS',
+    headline: 'Optical Interconnects Bring Cooler, Faster Compute to Mainstream Research Racks',
+    deck: 'Silicon-photonics waveguides replace short-reach copper trunks, sharply cutting energy lost to moving data between processors.',
     byline: 'By Martin Lindholm, Technology Correspondent',
     dateline: 'GENEVA',
     readTime: '4 min read',
-    caption: 'Fig. 4 — Cross-section schematic of a silicon waveguide routing modulated light pulses between processor tiles.',
-    pullQuote: '“Moving photons instead of electrons across the backplane solves a thermodynamic bottleneck that copper wiring can no longer ignore.”',
+    caption: 'Fig. 4 — Cross-section schematic of a silicon waveguide routing modulated light pulses between tiles.',
+    pullQuote: '“Moving photons instead of electrons across server backplanes breaks a thermal bottleneck copper can no longer outrun.”',
     plateKind: 'tech',
-    briefNote: 'Several national research clusters announced pilot upgrades replacing short-reach copper trunks with optical waveguides next year.',
     paragraphs: [
-      'Engineers building next-generation scientific computing clusters are clearing a major physical hurdle as silicon-photonics interconnects transition from isolated optical benches into standardized server blades. By routing bursts of infrared light directly through microscopic etched waveguides, researchers achieved sustained multi-terabit transfer speeds at a fraction of the thermal cost of conventional copper lanes.',
-      'Rising energy density inside modern research facilities has turned data movement—not raw arithmetic—into the dominant source of power draw and cooling demand. Optical signaling sharply lowers resistive heating over meter-scale distances between cabinets, allowing architects to pack memory pools more tightly without straining water-cooling manifolds.',
-      'Crucially, the new transceiver modules are fabricated using adapted CMOS lithography rather than exotic compound substrates, raising prospects for reliable mass packaging. Teams running climate simulations, molecular folding models, and astronomical radio-array correlations stand among the earliest beneficiaries of lower inter-node latency.',
-      'Industry observers stress that copper will remain economical inside individual silicon dies for years to come. Still, the rapid maturation of co-packaged optics marks a decisive shift in large-scale systems engineering—one that ties together condensed-matter physics, precision optics, and resilient software scheduling.',
+      'Engineers building next-generation scientific clusters are moving silicon-photonics interconnects from optical test benches into standardized rack blades. By carrying modulated infrared light pulses through etched microscopic channels, researchers reached sustained terabit throughput with far less waste heat.',
+      'Inside modern simulation centers, moving data between memory pools now consumes more electricity than performing raw arithmetic. Optical signaling eases resistive losses over meter-scale distances, enabling denser climate, molecular, and astronomical computing nodes.',
+      'Because these transceivers leverage adapted CMOS lithography, packaging teams anticipate steady manufacturing yields and lower integration costs over the coming three years.',
+      'Copper lanes will remain practical inside tiny individual chips, yet co-packaged optics marks a lasting shift across high-performance computing architecture.',
     ],
   },
-];
+  'math-sphere-culture': {
+    id: 'math-sphere-culture',
+    page: 5,
+    kicker: 'CULTURE & MATHEMATICS',
+    headline: 'Tighter Sphere-Packing Bounds Renew Appreciation for Geometric Elegance',
+    deck: 'Harmonic analysis meets lattice symmetry in a new preprint simplifying one of pure mathematics’ most celebrated spatial questions.',
+    byline: 'By Dr. Hannah Okafor, Science Desk',
+    dateline: 'CAMBRIDGE',
+    readTime: '5 min read',
+    caption: 'Fig. 5 — Planar projection of dense lattice packing spheres with radial symmetry contours.',
+    pullQuote: '“What begins as a playful question about stacking oranges becomes the foundation of error-free space communication.”',
+    plateKind: 'math',
+    paragraphs: [
+      'A collaborative team of geometers has shared a preprint narrowing long-standing upper bounds on how densely identical spheres can fill higher-dimensional spaces. Rather than brute-force search, their proof pairs modular symmetry with crisp auxiliary functions.',
+      'Pure mathematicians praised the work for its conceptual clarity—echoing classical geometric reasoning while opening fresh pathways in discrete geometry and spectral graph theory.',
+      'Beyond theory, sphere-packing inequalities directly guide modern error-correcting codes inside satellite telemetry, optical storage, and resilient wireless links, turning abstract symmetry into reliable everyday engineering.',
+      'Weekly university seminars in Cambridge, Paris, and Cairo have already begun testing the new framework on related optimization puzzles.',
+    ],
+  },
+};
 
 const MARKET_BOARD = [
   { label: 'Spot Gold (oz)', value: '2,742.60', change: '+0.84%' },
@@ -116,182 +130,156 @@ const MARKET_BOARD = [
   { label: 'US 10Y Yield', value: '4.11%', change: '-0.03%' },
 ];
 
-function formatMastheadDate(d: Date): string {
-  return d
-    .toLocaleDateString('en-US', {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-    })
-    .toUpperCase();
+const TOP_INVENTIONS = [
+  '01. Silicon-photonics optical racks for low-heat research.',
+  '02. Tactile bilingual math notebooks with interactive graphs.',
+  '03. Solid-state sodium cells for long-life campus storage.',
+  '04. Low-latency stylus ink engines on classroom tablets.',
+  '05. Open satellite datasets for student climate labs.',
+  '06. Solar desalination membranes for arid coastal towns.',
+  '07. Acoustic geometry tools mapping concert-hall echoes.',
+  '08. Modular robotics kits built around recycled aluminum.',
+  '09. Printable origami solar arrays for nanosatellites.',
+  '10. Offline-first classroom archives for rural schools.',
+];
+
+function formatDateBadge(d: Date): string {
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const weekday = d.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+  return `${dd}/${mm}/${yyyy} ${weekday}`;
 }
 
-function EditorialPlate({ kind, compact = false }: { kind: BroadsheetArticle['plateKind']; compact?: boolean }) {
-  const heightClass = compact ? 'h-24 sm:h-28' : 'h-48 sm:h-56';
+function formatMonthName(d: Date): string {
+  return d.toLocaleDateString('en-US', { month: 'long' });
+}
 
+function BroadsheetPlate({
+  kind,
+  className = 'h-32',
+}: {
+  kind: BroadsheetArticle['plateKind'];
+  className?: string;
+}) {
   return (
     <div
-      className={`relative w-full overflow-hidden border border-[#1d1d1d]/45 bg-[#dcddd8] ${heightClass}`}
+      className={`relative w-full overflow-hidden border border-[#2b2d30]/35 bg-[#e3e1da] ${className}`}
       style={{
         backgroundImage:
-          'repeating-linear-gradient(0deg, rgba(20,20,20,0.035) 0px, rgba(20,20,20,0.035) 1px, transparent 1px, transparent 3px)',
+          'repeating-linear-gradient(0deg, rgba(25,25,25,0.03) 0px, rgba(25,25,25,0.03) 1px, transparent 1px, transparent 3px)',
       }}
     >
-      {kind === 'markets' && (
+      {kind === 'world' && (
         <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
-          <rect width="360" height="150" fill="#dcddd8" />
-          {[30, 60, 90, 120].map((y) => (
-            <line key={y} x1="28" y1={y} x2="340" y2={y} stroke="#2a2a2a" strokeOpacity="0.2" strokeDasharray="3 4" />
+          <rect width="360" height="150" fill="#d9d8d2" />
+          <g stroke="#2b2d30" strokeOpacity="0.28" fill="none">
+            <circle cx="180" cy="78" r="56" strokeWidth="1.8" />
+            <ellipse cx="180" cy="78" rx="28" ry="56" strokeWidth="1.2" />
+            <ellipse cx="180" cy="78" rx="56" ry="20" strokeWidth="1.2" />
+            <line x1="124" y1="78" x2="236" y2="78" strokeWidth="1.2" />
+            <line x1="180" y1="22" x2="180" y2="134" strokeWidth="1.2" />
+          </g>
+          <path d="M22 126 Q90 88 180 112 T338 96 L338 150 L22 150 Z" fill="#2b2d30" fillOpacity="0.16" />
+          <circle cx="145" cy="64" r="4" fill="#b6302a" />
+          <circle cx="212" cy="86" r="4" fill="#b6302a" />
+          <line x1="145" y1="64" x2="212" y2="86" stroke="#b6302a" strokeWidth="1.5" strokeDasharray="3 3" />
+        </svg>
+      )}
+      {kind === 'economy' && (
+        <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
+          <rect width="360" height="150" fill="#dedbd1" />
+          {[32, 62, 92, 122].map((y) => (
+            <line key={y} x1="24" y1={y} x2="336" y2={y} stroke="#2b2d30" strokeOpacity="0.18" strokeDasharray="3 4" />
           ))}
-          {[70, 130, 190, 250, 310].map((x) => (
-            <line key={x} x1={x} y1="18" x2={x} y2="128" stroke="#2a2a2a" strokeOpacity="0.14" />
-          ))}
-          {/* Engraved vertical volume bars */}
-          {[42, 62, 82, 102, 122, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322].map((x, idx) => {
-            const h = 16 + ((idx * 17) % 34);
-            return <rect key={x} x={x} y={128 - h} width="10" height={h} fill="#252525" fillOpacity="0.22" />;
+          {[42, 66, 90, 114, 138, 162, 186, 210, 234, 258, 282, 306].map((x, idx) => {
+            const h = 18 + ((idx * 19) % 42);
+            return <rect key={x} x={x} y={122 - h} width="12" height={h} fill="#c89f2e" fillOpacity="0.45" />;
           })}
-          {/* Primary ink trend curve */}
           <polyline
             fill="none"
-            stroke="#141414"
+            stroke="#2b2d30"
             strokeWidth="2.4"
-            points="32,102 68,94 98,98 134,76 168,82 204,60 238,66 274,44 308,49 336,34"
+            points="32,108 68,94 102,99 138,76 174,80 210,56 246,62 282,42 326,30"
           />
-          <polyline
-            fill="none"
-            stroke="#5a5a5a"
-            strokeWidth="1.2"
-            strokeDasharray="4 3"
-            points="32,114 78,108 128,96 178,86 228,74 282,66 336,56"
-          />
-          <circle cx="336" cy="34" r="3.5" fill="#141414" />
-          <text x="34" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#1c1c1c" letterSpacing="1.2">
-            SOVEREIGN INDEX · Q4
-          </text>
+          <circle cx="326" cy="30" r="4" fill="#b6302a" />
         </svg>
       )}
-
-      {kind === 'gold' && (
+      {kind === 'business' && (
         <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
-          <rect width="360" height="150" fill="#d9dad5" />
-          {/* Halftone engraved sky */}
-          {Array.from({ length: 14 }).map((_, i) => (
-            <line
-              key={i}
-              x1="0"
-              y1={8 + i * 6}
-              x2="360"
-              y2={8 + i * 6}
-              stroke="#1e1e1e"
-              strokeOpacity="0.075"
-            />
-          ))}
-          {/* Neutral newsprint halftone stacked bullion ingots */}
-          <g stroke="#181818" strokeWidth="1.4">
-            <polygon points="78,116 148,116 166,94 96,94" fill="#8f908b" />
-            <polygon points="96,94 166,94 156,78 106,78" fill="#c7c8c2" />
-            <polygon points="154,116 224,116 242,94 172,94" fill="#7c7d78" />
-            <polygon points="172,94 242,94 232,78 182,78" fill="#b8b9b3" />
-            <polygon points="230,116 292,116 308,94 248,94" fill="#8a8b86" />
-            <polygon points="248,94 308,94 298,78 258,78" fill="#cfd0ca" />
-            <polygon points="122,78 192,78 210,56 140,56" fill="#858681" />
-            <polygon points="140,56 210,56 200,40 150,40" fill="#d8d9d3" />
-            <polygon points="196,78 262,78 278,56 214,56" fill="#6f706c" />
-            <polygon points="214,56 278,56 268,40 224,40" fill="#c0c1bb" />
+          <rect width="360" height="150" fill="#dcdad4" />
+          <g fill="#2b2d30" fillOpacity="0.72">
+            <rect x="44" y="54" width="38" height="80" />
+            <rect x="92" y="34" width="44" height="100" fillOpacity="0.88" />
+            <rect x="148" y="68" width="34" height="66" fillOpacity="0.58" />
+            <rect x="192" y="24" width="48" height="110" fillOpacity="0.92" />
+            <rect x="252" y="48" width="42" height="86" fillOpacity="0.68" />
+            <rect x="304" y="74" width="28" height="60" fillOpacity="0.5" />
           </g>
-          <text x="155" y="51" fontFamily="Georgia, serif" fontSize="8" fill="#1e1e1e" letterSpacing="1">
-            999.9
-          </text>
-          <line x1="34" y1="122" x2="326" y2="122" stroke="#181818" strokeWidth="1.2" />
-          <text x="34" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#1c1c1c" letterSpacing="1.2">
-            BULLION VAULT · ZURICH
-          </text>
+          <rect x="20" y="132" width="320" height="3" fill="#b6302a" />
         </svg>
       )}
-
-      {kind === 'math' && (
-        <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
-          <rect width="360" height="150" fill="#dedfd9" />
-          <g stroke="#1c1c1c" strokeWidth="1.2" fill="none">
-            {[0, 1, 2, 3, 4].map((col) =>
-              [0, 1, 2].map((row) => {
-                const cx = 112 + col * 38 + (row % 2) * 19;
-                const cy = 44 + row * 33;
-                return (
-                  <g key={`${col}-${row}`}>
-                    <circle cx={cx} cy={cy} r="19" fill="#c4c6bf" fillOpacity="0.45" />
-                    <circle cx={cx} cy={cy} r="12" strokeOpacity="0.35" strokeDasharray="2 3" />
-                    <circle cx={cx} cy={cy} r="2" fill="#1c1c1c" />
-                  </g>
-                );
-              })
-            )}
-            <line x1="48" y1="77" x2="320" y2="77" strokeOpacity="0.3" strokeDasharray="4 4" />
-            <circle cx="188" cy="77" r="56" strokeWidth="1" strokeOpacity="0.5" />
-          </g>
-          <text x="26" y="24" fontFamily="Georgia, serif" fontSize="9" fill="#1c1c1c" letterSpacing="1.2">
-            LATTICE DENSITY · ℝⁿ
-          </text>
-        </svg>
-      )}
-
       {kind === 'tech' && (
         <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
-          <rect width="360" height="150" fill="#d9dad4" />
-          <g stroke="#1a1a1a" fill="none">
-            <rect x="34" y="34" width="76" height="82" strokeWidth="1.5" fill="#c8cac3" />
-            <rect x="250" y="34" width="76" height="82" strokeWidth="1.5" fill="#c8cac3" />
-            {[46, 58, 70, 82, 94, 106].map((y) => (
-              <line key={y} x1="42" y1={y} x2="102" y2={y} strokeOpacity="0.3" />
-            ))}
-            {[46, 58, 70, 82, 94, 106].map((y) => (
-              <line key={`r-${y}`} x1="258" y1={y} x2="318" y2={y} strokeOpacity="0.3" />
-            ))}
-            <path d="M110,50 C150,50 155,70 180,70 C205,70 210,50 250,50" strokeWidth="1.6" />
-            <path d="M110,74 L250,74" strokeWidth="2.1" />
-            <path d="M110,98 C150,98 155,78 180,78 C205,78 210,98 250,98" strokeWidth="1.6" />
-            <circle cx="180" cy="74" r="14" fill="#e5e6e0" strokeWidth="1.4" />
-            <circle cx="180" cy="74" r="5" fill="#1a1a1a" fillOpacity="0.72" />
+          <rect width="360" height="150" fill="#2e3136" />
+          <g stroke="#d4d4d8" strokeOpacity="0.45" strokeWidth="1.3" fill="none">
+            <rect x="128" y="42" width="104" height="66" rx="4" fill="#1e2024" stroke="#c89f2e" strokeOpacity="0.8" />
+            <polyline points="20,56 96,56 128,62" />
+            <polyline points="20,76 128,76" />
+            <polyline points="20,96 96,96 128,90" />
+            <polyline points="232,62 268,62 340,54" />
+            <polyline points="232,76 340,76" />
+            <polyline points="232,90 268,90 340,98" />
           </g>
-          <text x="34" y="23" fontFamily="Georgia, serif" fontSize="9" fill="#1c1c1c" letterSpacing="1.2">
-            SILICON WAVEGUIDE COUPLER
-          </text>
+          <circle cx="152" cy="75" r="7" fill="#b6302a" />
+          <circle cx="180" cy="75" r="7" fill="#c89f2e" />
+          <circle cx="208" cy="75" r="7" fill="#f8f7f3" />
+        </svg>
+      )}
+      {kind === 'math' && (
+        <svg viewBox="0 0 360 150" className="h-full w-full" aria-hidden="true">
+          <rect width="360" height="150" fill="#e2dfd7" />
+          <g stroke="#2b2d30" strokeOpacity="0.65" fill="#f8f7f3" fillOpacity="0.6" strokeWidth="1.4">
+            <circle cx="120" cy="75" r="32" />
+            <circle cx="168" cy="75" r="32" />
+            <circle cx="216" cy="75" r="32" />
+            <circle cx="144" cy="40" r="26" fill="none" strokeDasharray="3 3" />
+            <circle cx="192" cy="110" r="26" fill="none" strokeDasharray="3 3" />
+          </g>
+          <line x1="24" y1="75" x2="336" y2="75" stroke="#b6302a" strokeOpacity="0.7" strokeDasharray="4 4" />
+          <circle cx="168" cy="75" r="3.5" fill="#b6302a" />
         </svg>
       )}
     </div>
   );
 }
 
-/**
- * Authentic printed international broadsheet newspaper ("The Morning Folio").
- * Always rendered in English with traditional editorial serif typography, subtle newsprint
- * grain, vertical column rules, fold crease, and full readable article views.
- */
-export function NewspaperModal({ isDark, soundMuted = false, onClose }: NewspaperModalProps) {
-  const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
-  const todayLabel = formatMastheadDate(new Date());
+function BarcodeStrip() {
+  const widths = [2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 1, 2, 1, 3, 2, 1, 2, 1, 3, 1, 2];
+  return (
+    <div className="flex items-end gap-[2px] h-7" aria-hidden="true">
+      {widths.map((w, idx) => (
+        <span
+          key={idx}
+          className="inline-block h-full bg-[#2b2d30]"
+          style={{ width: `${w}px`, opacity: idx % 3 === 0 ? 0.92 : 0.72 }}
+        />
+      ))}
+    </div>
+  );
+}
 
-  const selectArticle = (id: string | null) => {
-    playPaperRustleSound(soundMuted);
-    setSelectedArticleId(id);
-  };
-
-  const leadArticle = ARTICLES[0];
-  const goldArticle = ARTICLES[1];
-  const mathArticle = ARTICLES[2];
-  const techArticle = ARTICLES[3];
-  const activeArticle = selectedArticleId
-    ? ARTICLES.find((a) => a.id === selectedArticleId) ?? null
-    : null;
+export function NewspaperModal({ soundMuted = false, onClose }: NewspaperModalProps) {
+  const [activePage, setActivePage] = useState<BroadsheetPage>(1);
+  const [readingArticleId, setReadingArticleId] = useState<string | null>(null);
+  const today = new Date();
+  const readingArticle = readingArticleId ? ARTICLES[readingArticleId] ?? null : null;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        e.stopPropagation();
-        if (selectedArticleId) {
-          selectArticle(null);
+        if (readingArticleId) {
+          setReadingArticleId(null);
         } else {
           onClose();
         }
@@ -299,358 +287,559 @@ export function NewspaperModal({ isDark, soundMuted = false, onClose }: Newspape
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, selectedArticleId, soundMuted]);
+  }, [onClose, readingArticleId]);
+
+  const turnToPage = (page: BroadsheetPage) => {
+    setReadingArticleId(null);
+    setActivePage(page);
+    playPaperRustleSound(soundMuted);
+  };
+
+  const openArticle = (id: string) => {
+    setReadingArticleId(id);
+    playPaperRustleSound(soundMuted);
+  };
+
+  const navItems: Array<{ label: string; page: BroadsheetPage }> = [
+    { label: 'ECONOMY', page: 5 },
+    { label: 'BUSINESS', page: 3 },
+    { label: 'TECHNOLOGY', page: 4 },
+    { label: 'CULTURE', page: 2 },
+  ];
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="The Morning Folio — International Broadsheet Newspaper"
-      data-testid="newspaper-modal"
-      dir="ltr"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/84 p-2 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-6 ${
-        isDark ? 'bg-[#090d14]/84' : 'bg-[#1f1a14]/70'
-      } backdrop-blur-[2px]`}
+      role="presentation"
     >
-      {/* Physical broadsheet newsprint sheet (authentic cool light-gray uncoated stock) */}
-      <article
-        className="animate-overlay-rise relative my-auto w-full max-w-[960px] overflow-hidden border border-[#1d1d1d]/45 text-[#141414] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.68),0_2px_0_#c8c9c4,0_4px_0_rgba(18,18,18,0.22)]"
-        style={{
-          backgroundColor: '#e7e6e1',
-          backgroundImage: `
-            radial-gradient(rgba(22, 22, 22, 0.04) 0.7px, transparent 0.7px),
-            linear-gradient(180deg, rgba(248,248,245,0.45) 0%, rgba(218,218,212,0.28) 49.5%, rgba(168,168,162,0.3) 50%, rgba(240,240,236,0.45) 50.6%, rgba(224,224,218,0.34) 100%)
-          `,
-          backgroundSize: '14px 14px, 100% 100%',
-        }}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Broadsheet Newspaper"
+        data-testid="newspaper-modal"
+        dir="ltr"
+        className="animate-overlay-rise relative flex max-h-[94dvh] w-full max-w-[920px] flex-col overflow-hidden rounded-lg border border-[#2b2d30]/40 bg-[#f8f7f3] text-[#171717] shadow-2xl"
       >
-        {/* Subtle horizontal printed fold crease line */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-px bg-[#141414]/10 shadow-[0_1px_4px_rgba(12,12,12,0.08)]"
-        />
+        {/* Subtle floating close control */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close newspaper"
+          data-testid="newspaper-close-button"
+          className="absolute right-2.5 top-2.5 z-20 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[#2b2d30]/25 bg-[#f8f7f3]/95 text-[#171717] transition-colors hover:bg-[#b6302a] hover:text-white hover:border-[#b6302a]"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
 
-        {/* Pinned top bar with close button that never scrolls away */}
-        <div className="flex shrink-0 items-center justify-between border-b border-[#141414]/35 bg-[#dfdfd9] px-5 py-2 sm:px-9">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#3a3a38] uppercase">
-            <span>Vol. CXVIII · No. 42</span>
-            <span>{todayLabel}</span>
-            <span className="hidden sm:inline">International Edition</span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close newspaper"
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#141414]/35 bg-[#e7e6e1] text-[#141414] transition-colors hover:bg-[#141414] hover:text-[#e7e6e1]"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Scrollable inner sheet */}
-        <div className="max-h-[82dvh] overflow-y-auto px-5 pt-4 pb-7 sm:px-9 sm:pt-5 sm:pb-9">
-          {/* Traditional Broadsheet Masthead */}
-          <header className="border-b-2 border-[#141414] pb-3 text-center">
-            <h1
-              className="text-3xl font-bold tracking-[-0.02em] text-[#111111] sm:text-5xl"
-              style={{ fontFamily: '"Lora", Georgia, "Times New Roman", serif' }}
-            >
-              The Morning Folio
-            </h1>
-
-            <p className="mt-1 text-[10px] font-medium tracking-[0.22em] text-[#42423f] uppercase">
-              Markets · Bullion · Mathematics · Science &amp; Technology
-            </p>
-          </header>
-
-          {!activeArticle ? (
-            /* ================= FRONT PAGE BROADSHEET LAYOUT ================= */
-            <div className="mt-4">
-              {/* Thin printed financial tape strip */}
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 border-y border-[#141414]/35 bg-[#dcddd8]/80 px-3 py-1.5 text-[10.5px] font-semibold tracking-[0.06em] uppercase">
-                {MARKET_BOARD.map((item) => (
-                  <div key={item.label} className="flex items-center gap-2 font-mono">
-                    <span className="font-sans text-[#3e3e3b]">{item.label}</span>
-                    <span className="text-[#141414]">{item.value}</span>
-                    <span className={item.change.startsWith('+') ? 'text-[#1f4a36]' : 'text-[#7f2a22]'}>
-                      {item.change}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Main 12-column editorial grid */}
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-0">
-                {/* Left & Center Lead Story (8 cols) */}
-                <section className="md:col-span-8 md:border-r md:border-[#141414]/30 md:pr-6">
-                  <p className="text-[10px] font-bold tracking-[0.18em] text-[#7f2a22] uppercase">
-                    {leadArticle.kicker}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => selectArticle(leadArticle.id)}
-                    className="group mt-1.5 block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1812]"
-                  >
-                    <h2
-                      className="text-2xl leading-[1.12] font-bold text-[#16120d] decoration-[#16120d] decoration-1 underline-offset-4 group-hover:underline sm:text-[32px]"
-                      style={{ fontFamily: '"Lora", Georgia, serif' }}
-                    >
-                      {leadArticle.headline}
-                    </h2>
-                  </button>
-                  <p
-                    className="mt-2 text-[14.5px] leading-[1.45] italic text-[#3a3127]"
-                    style={{ fontFamily: '"Lora", Georgia, serif' }}
-                  >
-                    {leadArticle.deck}
-                  </p>
-                  <p className="mt-1.5 text-[10.5px] font-semibold tracking-[0.06em] text-[#524638] uppercase">
-                    {leadArticle.byline} · {leadArticle.readTime}
-                  </p>
-
-                  <div className="mt-3">
-                    <EditorialPlate kind={leadArticle.plateKind} />
-                    <p className="mt-1 text-[10.5px] leading-snug italic text-[#4d4236]">
-                      {leadArticle.caption}
-                    </p>
-                  </div>
-
-                  {/* Two-column printed body snippet */}
-                  <div
-                    className="mt-3 columns-1 gap-5 text-[13px] leading-[1.58] text-[#241e17] sm:columns-2 sm:[column-rule:1px_solid_rgba(29,24,18,0.22)]"
-                    style={{ fontFamily: '"Lora", Georgia, serif' }}
-                  >
-                    <p className="mb-2">
-                      <span className="font-sans text-[11px] font-bold tracking-[0.08em] uppercase">
-                        {leadArticle.dateline} —{' '}
-                      </span>
-                      {leadArticle.paragraphs[0]}
-                    </p>
-                    <p>{leadArticle.paragraphs[1]}</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => selectArticle(leadArticle.id)}
-                    className="mt-3 inline-block cursor-pointer border-b border-[#1d1812] pb-0.5 text-[11px] font-bold tracking-[0.12em] text-[#1d1812] uppercase transition-opacity hover:opacity-70"
-                  >
-                    Continue reading — Page A1 →
-                  </button>
-                </section>
-
-                {/* Right Column Secondary Headlines (4 cols) */}
-                <aside className="flex flex-col divide-y divide-[#1d1812]/28 md:col-span-4 md:pl-6">
-                  {[goldArticle, mathArticle].map((art) => (
-                    <section key={art.id} className="py-4 first:pt-0 last:pb-0">
-                      <p className="text-[9.5px] font-bold tracking-[0.16em] text-[#1f4a36] uppercase">
-                        {art.kicker}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => selectArticle(art.id)}
-                        className="group mt-1 block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1812]"
-                      >
-                        <h3
-                          className="text-[18px] leading-[1.18] font-bold text-[#17130e] decoration-1 underline-offset-3 group-hover:underline"
-                          style={{ fontFamily: '"Lora", Georgia, serif' }}
-                        >
-                          {art.headline}
-                        </h3>
-                      </button>
-                      <div className="mt-2">
-                        <EditorialPlate kind={art.plateKind} compact />
-                      </div>
-                      <p
-                        className="mt-2 text-[12.5px] leading-[1.52] text-[#2d261d]"
-                        style={{ fontFamily: '"Lora", Georgia, serif' }}
-                      >
-                        {art.paragraphs[0].slice(0, 175)}…
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => selectArticle(art.id)}
-                        className="mt-2 inline-block cursor-pointer text-[10.5px] font-bold tracking-[0.1em] text-[#524536] uppercase hover:text-[#17130e]"
-                      >
-                        Read full dispatch →
-                      </button>
-                    </section>
-                  ))}
-                </aside>
-              </div>
-
-              {/* Lower Horizontal Technology & World Briefs Band */}
-              <div className="mt-6 border-t-2 border-[#141414] pt-4">
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-0">
-                  <section className="md:col-span-7 md:border-r md:border-[#141414]/30 md:pr-6">
-                    <p className="text-[9.5px] font-bold tracking-[0.16em] text-[#7f2a22] uppercase">
-                      {techArticle.kicker}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => selectArticle(techArticle.id)}
-                      className="group mt-1 block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1812]"
-                    >
-                      <h3
-                        className="text-[21px] leading-[1.18] font-bold text-[#17130e] decoration-1 underline-offset-3 group-hover:underline"
-                        style={{ fontFamily: '"Lora", Georgia, serif' }}
-                      >
-                        {techArticle.headline}
-                      </h3>
-                    </button>
-                    <p
-                      className="mt-1.5 text-[13px] leading-[1.55] text-[#2d261d]"
-                      style={{ fontFamily: '"Lora", Georgia, serif' }}
-                    >
-                      <span className="font-sans text-[10.5px] font-bold tracking-[0.08em] uppercase">
-                        {techArticle.dateline} —{' '}
-                      </span>
-                      {techArticle.paragraphs[0]}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => selectArticle(techArticle.id)}
-                      className="mt-2 inline-block cursor-pointer border-b border-[#1d1812]/70 pb-0.5 text-[10.5px] font-bold tracking-[0.11em] text-[#1d1812] uppercase hover:opacity-70"
-                    >
-                      Read article →
-                    </button>
-                  </section>
-
-                  <aside className="md:col-span-5 md:pl-6">
-                    <p className="border-b border-[#1d1812]/35 pb-1 text-[10px] font-bold tracking-[0.18em] text-[#1d1812] uppercase">
-                      Around the Desks
-                    </p>
-                    <ul className="mt-2.5 space-y-2.5 text-[12px] leading-[1.45]" style={{ fontFamily: '"Lora", Georgia, serif' }}>
-                      {ARTICLES.map((art) => (
-                        <li key={art.id} className="border-b border-[#1d1812]/15 pb-2 last:border-b-0 last:pb-0">
-                          <button
-                            type="button"
-                            onClick={() => selectArticle(art.id)}
-                            className="cursor-pointer text-left hover:underline"
-                          >
-                            <span className="font-sans text-[9.5px] font-bold tracking-[0.12em] text-[#524638] uppercase">
-                              {art.dateline}:{' '}
-                            </span>
-                            {art.briefNote}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </aside>
-                </div>
-              </div>
-            </div>
-          ) : (
-            /* ================= FULL ARTICLE READING VIEW ================= */
-            <div className="mt-4">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#1d1812]/30 pb-2.5">
+        {/* Scrollable authentic broadsheet print sheet */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-7 sm:py-6">
+          {/* ==================== FULL ARTICLE READER ==================== */}
+          {readingArticle ? (
+            <article className="mx-auto max-w-2xl">
+              <div className="mb-4 flex items-center justify-between border-b-2 border-[#2b2d30] pb-2 pr-10">
                 <button
                   type="button"
-                  onClick={() => selectArticle(null)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-[#1d1812] uppercase hover:opacity-70"
+                  onClick={() => setReadingArticleId(null)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold tracking-wider text-[#b6302a] hover:underline"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Front Page</span>
+                  <span>BACK TO PAGE {readingArticle.page}</span>
                 </button>
-                <span className="text-[10px] font-bold tracking-[0.16em] text-[#7f2a22] uppercase">
-                  {activeArticle.kicker}
+                <span className="text-[11px] font-semibold tracking-widest text-[#2b2d30]/70">
+                  {readingArticle.kicker}
                 </span>
               </div>
 
-              <div className="mx-auto max-w-[760px]">
-                <h2
-                  className="text-3xl leading-[1.12] font-bold text-[#15110c] sm:text-4xl"
-                  style={{ fontFamily: '"Lora", Georgia, serif' }}
-                >
-                  {activeArticle.headline}
-                </h2>
-                <p
-                  className="mt-2.5 text-[16px] leading-[1.45] italic text-[#3a3127]"
-                  style={{ fontFamily: '"Lora", Georgia, serif' }}
-                >
-                  {activeArticle.deck}
+              <h1 className="font-serif text-2xl font-bold leading-tight text-[#171717] sm:text-4xl [text-wrap:balance]">
+                {readingArticle.headline}
+              </h1>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#2b2d30]/80 sm:text-base">
+                {readingArticle.deck}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-y border-[#2b2d30]/20 py-2 text-[11px] font-medium text-[#2b2d30]/75 tabular-nums">
+                <span>{readingArticle.byline}</span>
+                <span aria-hidden="true">·</span>
+                <span>{readingArticle.dateline}</span>
+                <span aria-hidden="true">·</span>
+                <span>{readingArticle.readTime}</span>
+              </div>
+
+              <div className="mt-4">
+                <BroadsheetPlate kind={readingArticle.plateKind} className="h-44 sm:h-52" />
+                <p className="mt-1.5 font-serif text-[11px] italic text-[#2b2d30]/65">
+                  {readingArticle.caption}
                 </p>
+              </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-y border-[#1d1812]/25 py-1.5 text-[10.5px] font-semibold tracking-[0.07em] text-[#4e4234] uppercase">
-                  <span>{activeArticle.byline}</span>
-                  <span>
-                    {activeArticle.dateline} · {activeArticle.readTime}
-                  </span>
+              <blockquote className="my-5 border-y border-[#b6302a]/35 py-3 text-center font-serif text-base italic text-[#b6302a] sm:text-lg">
+                {readingArticle.pullQuote}
+              </blockquote>
+
+              <div className="space-y-3.5 font-serif text-[14.5px] leading-[1.75] text-[#1f1f1f] sm:columns-2 sm:gap-6">
+                {readingArticle.paragraphs.map((p, idx) => (
+                  <p
+                    key={idx}
+                    className={
+                      idx === 0
+                        ? 'break-inside-avoid-column first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-4xl first-letter:font-bold first-letter:leading-none first-letter:text-[#b6302a]'
+                        : 'break-inside-avoid-column'
+                    }
+                  >
+                    {p}
+                  </p>
+                ))}
+              </div>
+            </article>
+          ) : activePage === 1 ? (
+            /* ==================== PAGE 1 — REFERENCE FRONT PAGE ==================== */
+            <div>
+              {/* Masthead matching reference template */}
+              <div className="flex items-center gap-3 pr-8">
+                <span className="h-[2px] flex-1 bg-[#2b2d30]" aria-hidden="true" />
+                <span className="text-[11px] font-semibold tracking-wider text-[#2b2d30]/80">
+                  {formatMonthName(today)}
+                </span>
+              </div>
+
+              <div className="mt-1.5 flex items-stretch gap-3 sm:gap-4">
+                <div className="w-6 shrink-0 bg-[#4b4c4f] sm:w-8" aria-hidden="true" />
+                <div className="flex-1 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => turnToPage(1)}
+                    className="block w-full cursor-pointer text-left"
+                  >
+                    <h1
+                      className="font-serif text-[clamp(2.6rem,7.2vw,5.25rem)] font-black leading-[0.88] tracking-[-0.025em] text-[#3a3c3f]"
+                    >
+                      NEWSPAPER
+                    </h1>
+                  </button>
                 </div>
+              </div>
 
-                <div className="mt-4">
-                  <EditorialPlate kind={activeArticle.plateKind} />
-                  <p className="mt-1.5 text-[11px] italic text-[#4c4034]">
-                    {activeArticle.caption}
+              {/* Date · Domain · Issue bar */}
+              <div className="mt-2.5 flex flex-wrap items-center gap-3 border-b-2 border-[#2b2d30] pb-1.5 text-[11px] font-bold tracking-wide text-[#2b2d30] tabular-nums">
+                <span className="bg-[#4b4c4f] px-2.5 py-0.5 text-white">
+                  {formatDateBadge(today)}
+                </span>
+                <span className="font-semibold text-[#2b2d30]/80">www.eduverse.folio</span>
+                <span className="ml-auto font-mono text-[11px] font-semibold text-[#2b2d30]/75">
+                  №1864648
+                </span>
+              </div>
+
+              {/* Reference Red-dot Section Navigation */}
+              <nav
+                aria-label="Newspaper sections"
+                className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#2b2d30] py-1.5"
+              >
+                {navItems.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => turnToPage(item.page)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-extrabold tracking-[0.1em] text-[#2b2d30] transition-colors hover:text-[#b6302a] sm:text-xs"
+                  >
+                    <span className="h-2 w-2 rounded-full bg-[#b6302a]" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </nav>
+
+              {/* Row 1 — Exact 3-block top spread */}
+              <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-12">
+                {/* Left: Page 2 framed plate */}
+                <button
+                  type="button"
+                  onClick={() => turnToPage(2)}
+                  className="group relative cursor-pointer overflow-hidden border border-[#2b2d30]/35 text-left md:col-span-4"
+                >
+                  <BroadsheetPlate kind="world" className="h-44 md:h-full md:min-h-[210px]" />
+                  <span className="absolute left-2 top-2 bg-[#4b4c4f]/95 px-2.5 py-0.5 font-serif text-xs font-semibold text-white">
+                    Page 2
+                  </span>
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#171717]/88 via-[#171717]/55 to-transparent p-2.5">
+                    <p className="font-serif text-xs font-bold leading-snug text-white group-hover:underline">
+                      Visual Math Studios Expand Globally
+                    </p>
+                  </div>
+                </button>
+
+                {/* Center: Dark charcoal italic quote block */}
+                <button
+                  type="button"
+                  onClick={() => openArticle('world-stem-labs')}
+                  className="flex cursor-pointer flex-col justify-between bg-[#57595d] p-4 text-left text-white transition-colors hover:bg-[#4b4d51] md:col-span-3"
+                >
+                  <p className="font-serif text-[13px] font-medium italic leading-[1.55]">
+                    “When students can sketch, bend, and test an equation on the table, mathematics stops feeling like memorization.”
+                  </p>
+                  <span className="mt-3 text-[10px] font-bold tracking-widest text-white/75">
+                    EDUCATION DESK →
+                  </span>
+                </button>
+
+                {/* Right: Bold Red WORLD banner over Dark Charcoal Headline */}
+                <button
+                  type="button"
+                  onClick={() => openArticle('world-stem-labs')}
+                  className="group flex cursor-pointer flex-col overflow-hidden text-left md:col-span-5"
+                >
+                  <div className="bg-[#b6302a] px-3.5 py-2 text-white">
+                    <span className="block font-sans text-4xl font-black leading-none tracking-tight sm:text-5xl">
+                      WORLD
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col justify-center bg-[#3b3c3f] px-3.5 py-3 text-white transition-colors group-hover:bg-[#313235]">
+                    <p className="font-sans text-sm font-extrabold uppercase leading-[1.22] tracking-wide sm:text-base">
+                      Public Schools Expand Visual Mathematics Studios to Spark Everyday Discovery
+                    </p>
+                    <p className="mt-2 font-serif text-[11px] text-white/75">
+                      Cairo · Nadia Mansour · 4 min read
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              {/* Row 2 — Gold ECONOMY block + Red BUSINESS headline */}
+              <div className="mt-3 grid grid-cols-1 gap-3 border-t-2 border-[#2b2d30]/25 pt-3 md:grid-cols-12">
+                <button
+                  type="button"
+                  onClick={() => turnToPage(5)}
+                  className="group flex cursor-pointer flex-col overflow-hidden text-left md:col-span-5"
+                >
+                  <div className="bg-[#c89f2e] px-3.5 py-2">
+                    <span className="block font-sans text-3xl font-black leading-none tracking-tight text-[#2b2d30] sm:text-4xl">
+                      ECONOMY
+                    </span>
+                  </div>
+                  <div className="relative flex-1 bg-[#4b4c4f] px-3.5 py-3 text-white transition-colors group-hover:bg-[#3f4043]">
+                    <p className="pr-14 font-serif text-xs leading-relaxed text-white/92 sm:text-[13px]">
+                      Steady sovereign bond yields restore long-horizon capital planning across university laboratories, publishing, and clean infrastructure.
+                    </p>
+                    <span className="absolute bottom-2.5 right-3 font-serif text-xs font-semibold text-white/90 group-hover:underline">
+                      Page 5
+                    </span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openArticle('business-gold-edtech')}
+                  className="group flex cursor-pointer flex-col justify-center px-1 text-left md:col-span-7"
+                >
+                  <span className="block font-sans text-4xl font-black leading-[0.95] tracking-tight text-[#b6302a] group-hover:underline sm:text-[52px]">
+                    BUSINESS:
+                  </span>
+                  <p className="mt-2 font-sans text-[13px] font-bold leading-snug text-[#2b2d30] sm:text-sm">
+                    “Reserve demand anchors gold near elevated highs while focused, distraction-free educational software studios outperform ad-driven platforms worldwide.”
+                  </p>
+                  <span className="mt-1.5 text-[11px] font-semibold text-[#b6302a]">
+                    Read full market report · Page 3 →
+                  </span>
+                </button>
+              </div>
+
+              {/* Row 3 — TECHNOLOGY column + Page 4 plate & quote */}
+              <div className="mt-3 grid grid-cols-1 gap-3 border-t-2 border-[#2b2d30]/25 pt-3 md:grid-cols-12">
+                <button
+                  type="button"
+                  onClick={() => turnToPage(4)}
+                  className="group cursor-pointer text-left md:col-span-5"
+                >
+                  <h2 className="border-b-2 border-[#2b2d30] pb-1 font-sans text-3xl font-black leading-none tracking-tight text-[#3b3c3f] group-hover:text-[#b6302a]">
+                    TECHNOLOGY
+                  </h2>
+                  <p className="mt-2 font-serif text-[12px] leading-relaxed text-[#2b2d30]/85 sm:columns-2 sm:gap-4">
+                    Silicon-photonics waveguides replace short-reach copper trunks across research racks, sharply cutting heat generated by moving data while supporting terabit throughput. Adapted CMOS lithography opens reliable paths to mainstream supercomputing clusters.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openArticle('tech-optical-compute')}
+                  className="group relative flex cursor-pointer flex-col overflow-hidden border border-[#2b2d30]/35 text-left md:col-span-7"
+                >
+                  <div className="relative flex-1">
+                    <BroadsheetPlate kind="tech" className="h-32 sm:h-36" />
+                    <span className="absolute right-2.5 top-2 bg-[#4b4c4f]/95 px-2.5 py-0.5 font-serif text-xs font-semibold text-white">
+                      Page 4
+                    </span>
+                  </div>
+                  <div className="bg-[#57595d] px-3.5 py-2.5 text-white transition-colors group-hover:bg-[#494b4f]">
+                    <p className="font-serif text-xs italic leading-snug">
+                      “Moving photons instead of electrons across the backplane breaks a thermal bottleneck that copper wiring can no longer outrun.”
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              {/* Bottom hairline strip with mustard accent kicker & barcode */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#2b2d30] pt-2.5">
+                <div className="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => openArticle('math-sphere-culture')}
+                    className="cursor-pointer text-left"
+                  >
+                    <span className="block text-[11px] font-extrabold tracking-widest text-[#c89f2e]">
+                      FEATURED MATHEMATICS
+                    </span>
+                    <span className="font-serif text-xs font-bold text-[#2b2d30] hover:underline">
+                      Tighter higher-dimensional sphere-packing bounds renew interest in lattice symmetry.
+                    </span>
+                  </button>
+                </div>
+                <BarcodeStrip />
+              </div>
+            </div>
+          ) : activePage === 2 ? (
+            /* ==================== PAGE 2 — WORLD & CULTURE ==================== */
+            <div>
+              <div className="flex items-center justify-between border-b border-[#2b2d30]/30 pb-1.5 pr-10 text-[10px] font-semibold tracking-wider text-[#2b2d30]/70 tabular-nums">
+                <span>{formatDateBadge(today)}</span>
+                <span>{formatMonthName(today)}</span>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div className="md:col-span-7">
+                  <h2 className="border-b-2 border-[#b6302a] pb-1 font-sans text-4xl font-black text-[#b6302a]">
+                    WORLD
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => openArticle('world-stem-labs')}
+                    className="mt-2.5 block cursor-pointer text-left"
+                  >
+                    <p className="font-sans text-sm font-bold leading-snug text-[#c89f2e] hover:underline">
+                      Visual mathematics studios link chalk proofs, sketches, and live simulations across public schools.
+                    </p>
+                  </button>
+                  <p className="mt-2.5 font-serif text-[12.5px] leading-relaxed text-[#2b2d30]/85 sm:columns-2 sm:gap-5">
+                    {ARTICLES['world-stem-labs'].paragraphs.slice(0, 2).join(' ')}
                   </p>
                 </div>
-
-                <blockquote
-                  className="my-5 border-y-2 border-[#1d1812]/55 px-4 py-3 text-center text-[17px] leading-[1.45] italic text-[#231c15]"
-                  style={{ fontFamily: '"Lora", Georgia, serif' }}
-                >
-                  {activeArticle.pullQuote}
-                </blockquote>
-
-                <div
-                  className="columns-1 gap-7 text-[14.5px] leading-[1.68] text-[#221c15] sm:columns-2 sm:[column-rule:1px_solid_rgba(29,24,18,0.22)]"
-                  style={{ fontFamily: '"Lora", Georgia, serif' }}
-                >
-                  {activeArticle.paragraphs.map((para, i) => (
-                    <p key={i} className="mb-3.5">
-                      {i === 0 ? (
-                        <>
-                          <span className="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase">
-                            {activeArticle.dateline} —{' '}
-                          </span>
-                          {para}
-                        </>
-                      ) : (
-                        para
-                      )}
+                <div className="flex flex-col gap-3 md:col-span-5">
+                  <div className="bg-[#57595d] p-3.5 text-white">
+                    <p className="font-serif text-xs italic leading-relaxed">
+                      {ARTICLES['world-stem-labs'].pullQuote}
+                    </p>
+                  </div>
+                  <BroadsheetPlate kind="world" className="h-36" />
+                </div>
+              </div>
+              <div className="mt-4 border-t-2 border-[#b6302a] pt-3">
+                <h3 className="font-sans text-xl font-black text-[#b6302a]">
+                  NEW WORLD CULTURE &amp; GEOMETRY…
+                </h3>
+                <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {ARTICLES['math-sphere-culture'].paragraphs.slice(0, 3).map((p, i) => (
+                    <p key={i} className="font-serif text-[12px] leading-relaxed text-[#2b2d30]/85">
+                      {p}
                     </p>
                   ))}
                 </div>
-
-                {/* Next story navigation inside the printed edition */}
-                <div className="mt-6 border-t-2 border-[#1d1812] pt-3.5">
-                  <p className="mb-2 text-[10px] font-bold tracking-[0.18em] text-[#4f4335] uppercase">
-                    Also in Today’s Edition
+              </div>
+            </div>
+          ) : activePage === 3 ? (
+            /* ==================== PAGE 3 — WORLD BUSINESS ==================== */
+            <div>
+              <div className="flex items-center justify-between border-b border-[#2b2d30]/30 pb-1.5 pr-10 text-[10px] font-semibold tracking-wider text-[#2b2d30]/70 tabular-nums">
+                <span>{formatDateBadge(today)}</span>
+                <span>WORLD BUSINESS</span>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div className="flex flex-col gap-3 md:col-span-5">
+                  <div className="bg-[#57595d] p-3.5 text-white">
+                    <p className="font-serif text-xs italic leading-relaxed">
+                      {ARTICLES['business-gold-edtech'].pullQuote}
+                    </p>
+                  </div>
+                  <BroadsheetPlate kind="business" className="h-44" />
+                </div>
+                <div className="md:col-span-7">
+                  <h2 className="font-sans text-4xl font-black leading-[0.95] text-[#b6302a]">
+                    WORLD<br />BUSINESS:
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => openArticle('business-gold-edtech')}
+                    className="mt-2.5 block cursor-pointer text-left font-sans text-sm font-bold text-[#2b2d30] hover:text-[#b6302a]"
+                  >
+                    {ARTICLES['business-gold-edtech'].headline}
+                  </button>
+                  <p className="mt-2.5 font-serif text-[12.5px] leading-relaxed text-[#2b2d30]/85">
+                    {ARTICLES['business-gold-edtech'].paragraphs.slice(0, 3).join(' ')}
                   </p>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    {ARTICLES.filter((a) => a.id !== activeArticle.id).map((other) => (
-                      <button
-                        key={other.id}
-                        type="button"
-                        onClick={() => selectArticle(other.id)}
-                        className="cursor-pointer border border-[#141414]/25 bg-[#dcddd8]/75 p-2.5 text-left transition-colors hover:border-[#141414]"
-                      >
-                        <p className="text-[8.5px] font-bold tracking-[0.14em] text-[#1f4a36] uppercase">
-                          {other.kicker.split('&')[0].trim()}
-                        </p>
-                        <p
-                          className="mt-1 text-[13px] leading-[1.25] font-bold text-[#17130e]"
-                          style={{ fontFamily: '"Lora", Georgia, serif' }}
-                        >
-                          {other.headline}
-                        </p>
-                      </button>
-                    ))}
+                  <div className="mt-4 bg-[#e8cf72] p-3 text-[#2b2d30]">
+                    <p className="font-serif text-xs font-bold leading-snug">
+                      Institutional desks favored distraction-free authoring platforms and tangible reserve assets over high-churn ad platforms throughout the quarter.
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
-          )}
+          ) : activePage === 4 ? (
+            /* ==================== PAGE 4 — TECHNOLOGY & TOP 10 ==================== */
+            <div>
+              <div className="flex items-center justify-between border-b border-[#2b2d30]/30 pb-1.5 pr-10 text-[10px] font-semibold tracking-wider text-[#2b2d30]/70 tabular-nums">
+                <span>{formatDateBadge(today)}</span>
+                <span>TECHNOLOGY</span>
+              </div>
+              <h2 className="mt-2 border-b-2 border-[#b6302a] pb-1 font-sans text-3xl font-black text-[#b6302a] sm:text-4xl">
+                TECHNOLOGY NEWS
+              </h2>
+              <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div className="md:col-span-7">
+                  <button
+                    type="button"
+                    onClick={() => openArticle('tech-optical-compute')}
+                    className="cursor-pointer text-left font-serif text-lg font-bold leading-snug text-[#171717] hover:text-[#b6302a]"
+                  >
+                    {ARTICLES['tech-optical-compute'].headline}
+                  </button>
+                  <p className="mt-2 font-serif text-[12.5px] leading-relaxed text-[#2b2d30]/85 sm:columns-2 sm:gap-4">
+                    {ARTICLES['tech-optical-compute'].paragraphs.slice(0, 3).join(' ')}
+                  </p>
+                </div>
+                <div className="md:col-span-5">
+                  <BroadsheetPlate kind="tech" className="h-44" />
+                </div>
+              </div>
 
-          {/* Traditional printed footer colophon */}
-          <footer className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[#1d1812]/35 pt-2.5 text-[10px] tracking-[0.1em] text-[#574a3c] uppercase">
-            <span>The Morning Folio · Printed Edition</span>
-            <span>Economics · Gold · Mathematics · Technology</span>
-          </footer>
+              <div className="mt-4 grid grid-cols-1 gap-4 border-t-2 border-[#c89f2e] pt-3 md:grid-cols-12">
+                <div className="md:col-span-4">
+                  <span className="block font-sans text-4xl font-black leading-none text-[#c89f2e]">
+                    TOP 10
+                  </span>
+                  <span className="block font-sans text-xl font-black tracking-wide text-[#2b2d30]">
+                    INVENTIONS
+                  </span>
+                  <p className="mt-2 font-serif text-xs text-[#2b2d30]/75">
+                    Annual editorial selection of breakthroughs shaping modern labs and classrooms.
+                  </p>
+                </div>
+                <ul className="grid grid-cols-1 gap-1.5 font-serif text-xs text-[#2b2d30]/90 sm:grid-cols-2 md:col-span-8">
+                  {TOP_INVENTIONS.map((line) => (
+                    <li key={line} className="border-b border-[#2b2d30]/15 pb-1 tabular-nums">
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : (
+            /* ==================== PAGE 5 — ECONOMY NEWS & CULTURE ==================== */
+            <div>
+              <div className="flex items-center justify-between border-b border-[#2b2d30]/30 pb-1.5 pr-10 text-[10px] font-semibold tracking-wider text-[#2b2d30]/70 tabular-nums">
+                <span>{formatDateBadge(today)}</span>
+                <span>ECONOMY &amp; CULTURE</span>
+              </div>
+              <div className="mt-3 overflow-hidden border border-[#2b2d30]/30">
+                <BroadsheetPlate kind="economy" className="h-36" />
+                <div className="bg-[#e8cf72] px-4 py-2">
+                  <h2 className="font-sans text-3xl font-black tracking-tight text-[#2b2d30]">
+                    ECONOMY NEWS
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div className="md:col-span-7">
+                  <button
+                    type="button"
+                    onClick={() => openArticle('economy-global-outlook')}
+                    className="cursor-pointer text-left font-serif text-base font-bold text-[#171717] hover:text-[#b6302a]"
+                  >
+                    {ARTICLES['economy-global-outlook'].headline}
+                  </button>
+                  <p className="mt-2 font-serif text-[12.5px] leading-relaxed text-[#2b2d30]/85">
+                    {ARTICLES['economy-global-outlook'].paragraphs.slice(0, 2).join(' ')}
+                  </p>
+                </div>
+                <div className="border border-[#2b2d30]/25 bg-[#f0eee6] p-3 md:col-span-5">
+                  <h3 className="border-b border-[#2b2d30]/25 pb-1 font-sans text-xs font-extrabold tracking-widest text-[#2b2d30]">
+                    MARKET SNAPSHOT
+                  </h3>
+                  <dl className="mt-2 space-y-1.5 text-xs tabular-nums">
+                    {MARKET_BOARD.map((row) => (
+                      <div key={row.label} className="flex items-center justify-between border-b border-[#2b2d30]/12 pb-1">
+                        <dt className="font-medium text-[#2b2d30]/80">{row.label}</dt>
+                        <dd className="flex items-center gap-2 font-mono font-bold text-[#171717]">
+                          <span>{row.value}</span>
+                          <span className={row.change.startsWith('+') ? 'text-emerald-700' : 'text-[#b6302a]'}>
+                            {row.change}
+                          </span>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+
+              <div className="mt-4 border-t-2 border-[#2b2d30] pt-3">
+                <button
+                  type="button"
+                  onClick={() => openArticle('math-sphere-culture')}
+                  className="group cursor-pointer text-left"
+                >
+                  <h3 className="font-sans text-2xl font-black tracking-tight text-[#2b2d30] group-hover:text-[#b6302a]">
+                    CULTURE &amp; MATHEMATICS
+                  </h3>
+                  <p className="mt-1 font-serif text-[12.5px] leading-relaxed text-[#2b2d30]/85">
+                    {ARTICLES['math-sphere-culture'].deck}
+                  </p>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      </article>
+
+        {/* Bottom broadsheet pager */}
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#2b2d30]/30 bg-[#efede6] px-4 py-2 text-[11px] font-bold text-[#2b2d30] sm:px-7 tabular-nums">
+          <button
+            type="button"
+            disabled={activePage <= 1 || Boolean(readingArticle)}
+            onClick={() => turnToPage(Math.max(1, activePage - 1) as BroadsheetPage)}
+            className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 hover:bg-[#2b2d30]/10 disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Prev</span>
+          </button>
+
+          <div className="flex items-center gap-1">
+            {([1, 2, 3, 4, 5] as BroadsheetPage[]).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => turnToPage(p)}
+                data-testid={`newspaper-page-${p}`}
+                className={`h-7 min-w-[28px] cursor-pointer rounded px-2 font-mono text-[11px] font-bold transition-colors ${
+                  !readingArticle && activePage === p
+                    ? 'bg-[#b6302a] text-white'
+                    : 'text-[#2b2d30] hover:bg-[#2b2d30]/12'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            disabled={activePage >= 5 || Boolean(readingArticle)}
+            onClick={() => turnToPage(Math.min(5, activePage + 1) as BroadsheetPage)}
+            className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 hover:bg-[#2b2d30]/10 disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <span>Next</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </footer>
+      </div>
     </div>
   );
 }

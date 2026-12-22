@@ -47,7 +47,8 @@ export type StationInteractionKind =
   | 'artwork-wings'
   | 'artwork-verse'
   | 'artwork-birds'
-  | 'phone';
+  | 'phone'
+  | 'sketchpad';
 
 export interface RoomStation {
   id: string;
@@ -108,9 +109,9 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
       ar: 'الصالة',
     },
     doorToHubWall: null,
-    image: '/src/assets/images/hub_day_seated_v15_1797932894558.jpg',
-    nightImage: '/src/assets/images/hub_night_seated_v15_clean_1797932937974.jpg',
-    alt: 'Luminous hand-inked watercolor studio lounge with symmetrical plaster tray ceiling, raised brass and frosted-glass pendant lamp, twin tall multi-pane exterior casement windows flanking the Design and Library doorways, closed walnut entrance door, wooden shoe cabinet with key rack, olive tree, sage green linen sofa with a single neatly folded rectangular burgundy-and-emerald Islamic prayer rug lying flat on the right seat cushion, Mohamed Alaa sketching, round X-leg coffee table with tea glass, dessert plate, matte-black smartphone, and folded newsprint broadsheet, gallery wall with Surah Al-Qasas 28:16 frame, birds-head murmuration sunset print, winged shadow painting, static painted brass wall clock, and doorways to Design, Library, and Tech wings',
+    image: '/src/assets/images/hub_day_seated_v17_1797935261228.jpg',
+    nightImage: '/src/assets/images/hub_night_seated_v17_1797935259626.jpg',
+    alt: 'Luminous hand-inked watercolor studio lounge with symmetrical plaster tray ceiling, raised brass and frosted-glass pendant lamp, twin tall multi-pane exterior casement windows flanking the Design and Library doorways, closed walnut entrance door, wooden shoe cabinet with key rack, olive tree, sage green linen sofa with Mohamed Alaa semi-reclined on the left striped cushions completely clear of the wall frames and clock, a single neatly folded rectangular burgundy-and-emerald Islamic prayer rug draped on the right side of the sofa, round X-leg coffee table with half-empty tea glass, empty dessert plate with crumbs and small fork/spoon, matte-black smartphone, and folded newsprint broadsheet, gallery wall with Surah Al-Qasas 28:16 frame, birds-head murmuration sunset print, winged shadow painting, static painted brass wall clock, and doorways to Design, Library, and Tech wings',
     doors: [
       {
         id: 'hub-to-design',
@@ -217,18 +218,18 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         id: 'hub-phone',
         objectId: 'laptop',
         interaction: 'phone',
-        x: 49.4,
-        y: 84.6,
-        hitbox: { left: 45.8, top: 81.2, width: 5.6, height: 6.8 },
+        x: 49.0,
+        y: 85.1,
+        hitbox: { left: 45.8, top: 81.4, width: 6.4, height: 7.4 },
         label: { en: 'Smartphone · Time & Date', ar: 'الهاتف · الساعة والتاريخ' },
       },
       {
         id: 'hub-newspaper',
         objectId: 'documents',
         interaction: 'newspaper',
-        x: 56.8,
+        x: 57.5,
         y: 83.2,
-        hitbox: { left: 52.2, top: 78.6, width: 9.8, height: 9.2 },
+        hitbox: { left: 52.8, top: 78.6, width: 9.8, height: 9.4 },
         label: { en: 'The Morning Folio', ar: 'الجريدة التفاعلية' },
       },
       {
@@ -244,9 +245,9 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         id: 'hub-about',
         objectId: 'character',
         interaction: 'overlay',
-        x: 46.2,
-        y: 62.0,
-        hitbox: { left: 41.2, top: 51.5, width: 10.0, height: 22.0 },
+        x: 44.5,
+        y: 63.5,
+        hitbox: { left: 39.6, top: 54.2, width: 9.8, height: 20.2 },
         label: { en: 'Mr. Mohamed · About', ar: 'أ. محمد علاء · عني' },
       },
     ],
@@ -343,7 +344,7 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
     },
     doorToHubWall: 'west',
     image: '/src/assets/images/studio_tech_v4_1797886790979.jpg',
-    nightImage: '/src/assets/images/studio_tech_v4_1797886790979.jpg',
+    nightImage: '/src/assets/images/tech_night_aligned_v4_1797935258144.jpg',
     alt: 'Curated hand-painted AI and educational technology workspace with open silver laptop, articulated brass desk lamp, drawing tablet, painted brass wire bicycle flip desk calendar, two wooden desk drawers with brass pulls, minimalist corkboard, and west doorway opening back to the main lounge',
     doors: [
       {
@@ -410,6 +411,15 @@ export const SIM_ROOMS: Record<SimRoomId, SimRoomDef> = {
         y: 49.5,
         hitbox: { left: 61.5, top: 40.5, width: 17.8, height: 18.0 },
         label: { en: 'Open Desk Calendar', ar: 'التقويم المكتبي' },
+      },
+      {
+        id: 'tech-tablet',
+        objectId: 'drawing-tools',
+        interaction: 'sketchpad',
+        x: 73.5,
+        y: 65.5,
+        hitbox: { left: 63.5, top: 59.5, width: 20.0, height: 12.0 },
+        label: { en: 'Drawing Tablet · Sketchpad', ar: 'التابلت · سبورة السكتش' },
       },
     ],
     nightGlows: [{ x: 37.2, y: 37.8, radiusPct: 32, color: 'rgba(255, 208, 118, 0.46)' }],

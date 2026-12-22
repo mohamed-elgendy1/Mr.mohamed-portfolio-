@@ -22,6 +22,7 @@ import { ImmersiveWorldCanvas } from './components/ImmersiveWorldCanvas';
 import { InteractiveCalendarModal } from './components/StudioTimepieces';
 import { TopBar } from './components/TopBar';
 import { PhoneLockscreenModal } from './components/PhoneLockscreenModal';
+import { SketchpadModal } from './components/SketchpadModal';
 import { WallClockModal } from './components/WallClockModal';
 import { SCENE_OBJECTS } from './data/sceneObjects';
 import { INITIAL_PORTFOLIO_DATA } from './data/seedData';
@@ -73,18 +74,26 @@ type ActiveModal =
   | { kind: 'computer' }
   | { kind: 'book'; variant: BookVariant }
   | { kind: 'phone' }
+  | { kind: 'sketchpad' }
   | { kind: 'overlay'; objectId: SceneObjectId };
+
+function safeStorageGet(key: string): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
   const [lang, setLang] = useState<Language>(() => {
-    if (typeof window === 'undefined') return 'en';
-    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    const saved = safeStorageGet(LANG_STORAGE_KEY);
     return saved === 'ar' ? 'ar' : 'en';
   });
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'light';
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const saved = safeStorageGet(THEME_STORAGE_KEY);
     return saved === 'dark' ? 'dark' : 'light';
   });
 
@@ -94,23 +103,24 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategoryId | 'all'>('all');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [soundMuted, setSoundMuted] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.localStorage.getItem(SOUND_STORAGE_KEY) === '1';
+    return safeStorageGet(SOUND_STORAGE_KEY) === '1';
   });
   const [techLampOn, setTechLampOn] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    const saved = window.localStorage.getItem(LAMP_STORAGE_KEY);
+    const saved = safeStorageGet(LAMP_STORAGE_KEY);
     return saved === null ? true : saved === '1';
   });
   const [hubLampOn, setHubLampOn] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    const saved = window.localStorage.getItem(HUB_LAMP_STORAGE_KEY);
+    const saved = safeStorageGet(HUB_LAMP_STORAGE_KEY);
     return saved === null ? true : saved === '1';
   });
   const [hasEnteredTour, setHasEnteredTour] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return params.get('tour') === '1' || params.get('autostart') === '1';
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('tour') === '1' || params.get('autostart') === '1';
+    } catch {
+      return false;
+    }
   });
   const [roomRequest, setRoomRequest] = useState<{ roomId: SimRoomId; token: number } | null>(null);
 
@@ -294,6 +304,9 @@ export default function App() {
         break;
       case 'phone':
         setActiveModal({ kind: 'phone' });
+        break;
+      case 'sketchpad':
+        setActiveModal({ kind: 'sketchpad' });
         break;
       case 'cat':
         // Handled inline on the world canvas with progressive wake stages & soft meow
@@ -764,6 +777,13 @@ export default function App() {
         <NewspaperModal
           isDark={isDark}
           soundMuted={soundMuted}
+          onClose={() => setActiveModal({ kind: 'none' })}
+        />
+      )}
+
+      {activeModal.kind === 'sketchpad' && (
+        <SketchpadModal
+          lang={lang}
           onClose={() => setActiveModal({ kind: 'none' })}
         />
       )}

@@ -62,49 +62,31 @@ export const ROOM_ATMOSPHERE: Record<SimRoomId, RoomAtmosphereDef> = {
   hub: {
     windows: [
       {
-        // Left outer clerestory glass strictly inside v4 walnut reveal & sloped sill
+        // Left tall casement window strictly inside v15 walnut reveal & sill
         points: [
-          [4.3, 0],
-          [10.7, 0],
-          [10.7, 10.6],
-          [4.3, 4.2],
+          [16.8, 28.0],
+          [21.6, 31.8],
+          [21.6, 66.2],
+          [16.8, 66.5],
         ],
       },
       {
-        // Left inner clerestory glass matching exact perspective-sloped top & bottom timber frames
+        // Right tall casement window with crescent moon framed cleanly inside the pane
         points: [
-          [12.6, 1.3],
-          [16.5, 5.1],
-          [16.5, 16.0],
-          [12.6, 12.5],
-        ],
-      },
-      {
-        // Right inner clerestory glass with crescent moon framed cleanly inside the pane
-        points: [
-          [83.5, 5.1],
-          [87.4, 1.3],
-          [87.4, 12.5],
-          [83.5, 16.0],
+          [80.2, 31.8],
+          [85.2, 27.6],
+          [85.2, 66.2],
+          [80.2, 66.0],
         ],
         hasMoon: true,
-        moonAt: [85.4, 8.2],
-      },
-      {
-        // Right outer clerestory glass strictly inside v4 walnut reveal & sloped sill
-        points: [
-          [89.2, 0],
-          [95.7, 0],
-          [95.7, 4.2],
-          [89.2, 10.6],
-        ],
+        moonAt: [82.7, 38.5],
       },
     ],
     lamps: [
       {
         // Central traditional Egyptian brass & frosted-glass ceiling pendant lamp
-        x: 49.4,
-        y: 27.7,
+        x: 50.0,
+        y: 26.6,
         radiusPct: 44,
         innerColor: 'rgba(255, 208, 122, 0.36)',
         outerColor: 'rgba(255, 172, 78, 0)',
@@ -113,23 +95,15 @@ export const ROOM_ATMOSPHERE: Record<SimRoomId, RoomAtmosphereDef> = {
       {
         // Warm overhead spill illuminating Mohamed Alaa, sofa, prayer rug, and coffee table
         x: 49.5,
-        y: 59,
+        y: 60,
         radiusPct: 36,
         innerColor: 'rgba(255, 210, 126, 0.24)',
         outerColor: 'rgba(255, 182, 92, 0)',
       },
       {
-        // Cozy warm doorway spill from Mathematics Room
-        x: 8.5,
+        // Subtle gallery spill from Design Studio doorway
+        x: 35.6,
         y: 52,
-        radiusPct: 18,
-        innerColor: 'rgba(255, 198, 114, 0.22)',
-        outerColor: 'rgba(255, 178, 86, 0)',
-      },
-      {
-        // Subtle gallery spill from Design Studio
-        x: 29.5,
-        y: 49,
         radiusPct: 17,
         innerColor: 'rgba(255, 214, 146, 0.16)',
         outerColor: 'rgba(255, 188, 104, 0)',
@@ -137,17 +111,17 @@ export const ROOM_ATMOSPHERE: Record<SimRoomId, RoomAtmosphereDef> = {
       {
         // Warm amber reading glow from Library doorway
         x: 70.5,
-        y: 49,
+        y: 52,
         radiusPct: 20,
-        innerColor: 'rgba(255, 196, 108, 0.28)',
+        innerColor: 'rgba(255, 196, 108, 0.26)',
         outerColor: 'rgba(255, 174, 80, 0)',
       },
       {
         // Soft desk lamp spill from Tech & AI Studio doorway
-        x: 92.5,
-        y: 54,
-        radiusPct: 19,
-        innerColor: 'rgba(255, 202, 114, 0.24)',
+        x: 94.5,
+        y: 56,
+        radiusPct: 18,
+        innerColor: 'rgba(255, 202, 114, 0.22)',
         outerColor: 'rgba(255, 180, 88, 0)',
       },
     ],
