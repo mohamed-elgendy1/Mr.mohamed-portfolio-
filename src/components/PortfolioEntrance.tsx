@@ -400,7 +400,7 @@ export function PortfolioEntrance({
     >
       {/* Floating Centered Minimal Icon-Driven Navigation Bar */}
       <header className="sticky top-0 z-40 px-3 pt-3 pb-2 sm:px-6 sm:pt-4">
-        <div className="mx-auto flex w-full max-w-fit items-center justify-between gap-1 rounded-xl border border-[#2E2E2E] bg-[#1F1F1F]/92 px-2 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-md sm:gap-1.5 sm:px-2.5">
+        <div className="mx-auto flex w-full max-w-fit items-center justify-between gap-1 rounded-xl border border-[#2E2E2E] bg-[#1F1F1F]/97 px-2 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sm:gap-1.5 sm:px-2.5">
           {/* Desktop & Tablet Minimal Icon Navigation */}
           <nav
             aria-label={isRtl ? 'روابط الموقع' : 'Primary navigation'}
@@ -959,6 +959,8 @@ export function PortfolioEntrance({
                   <img
                     src="/src/assets/images/portfolio_entrance_day_1797783795430.jpg"
                     alt={copy.imageAltDay}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className={`absolute inset-0 h-full w-full object-cover object-[58%_54%] transition-opacity duration-500 ${
                       isInternalDark ? 'opacity-0' : 'opacity-100'
@@ -967,6 +969,8 @@ export function PortfolioEntrance({
                   <img
                     src="/src/assets/images/portfolio_entrance_cover_1797779472527.jpg"
                     alt={copy.imageAltNight}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className={`absolute inset-0 h-full w-full object-cover object-[58%_54%] transition-opacity duration-500 ${
                       isInternalDark ? 'opacity-100' : 'opacity-0'
@@ -985,7 +989,7 @@ export function PortfolioEntrance({
                     <button
                       type="button"
                       onClick={onToggleTheme}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#2E2E2E] bg-[#171717]/85 px-3 py-1.5 text-xs font-semibold text-[#F5F5F5] backdrop-blur-sm transition-colors hover:border-[#FF8340] hover:text-[#FF8340]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#2E2E2E] bg-[#171717]/94 px-3 py-1.5 text-xs font-semibold text-[#F5F5F5] transition-colors hover:border-[#FF8340] hover:text-[#FF8340]"
                     >
                       {isInternalDark ? (
                         <Sun className="h-3.5 w-3.5 text-[#FF8340]" aria-hidden="true" />
@@ -1093,7 +1097,7 @@ export function PortfolioEntrance({
       {/* Search Overlay (Dark Charcoal Sawad Styling) */}
       {searchOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-20 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/82 px-4 pt-20"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSearchOpen(false);
           }}
@@ -1170,7 +1174,7 @@ export function PortfolioEntrance({
       {/* Responsive Mobile Navigation Drawer (Dark Charcoal Sawad Styling) */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex justify-end bg-black/82"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMobileMenuOpen(false);
           }}

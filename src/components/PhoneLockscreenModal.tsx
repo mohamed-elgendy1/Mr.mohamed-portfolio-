@@ -143,7 +143,7 @@ export function PhoneLockscreenModal({
         }
       }}
       onPointerDown={(e) => e.stopPropagation()}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#070709]/84 p-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#070709]/88 p-4"
     >
       {/* Always-visible close button pinned safely outside the phone bezel on mobile & beside it on desktop */}
       <button

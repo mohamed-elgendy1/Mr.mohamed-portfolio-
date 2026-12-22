@@ -59,7 +59,7 @@ export function LampControlModal({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/65 p-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/80 p-4"
       onClick={onClose}
     >
       <div

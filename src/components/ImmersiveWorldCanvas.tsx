@@ -31,7 +31,6 @@ import {
   stopGreetingSpeech,
 } from '../utils/studioAudio';
 import {
-  SIM_ROOM_ORDER,
   SIM_ROOMS,
   findRoomPath,
   getRoomTransitionVector,
@@ -90,7 +89,7 @@ const DOUBLE_CLICK_ZOOM = 2.25;
 const DRAG_THRESHOLD_PX = 6;
 const TRANSITION_DURATION_MS = 320;
 const THEME_FADE_DURATION_MS = 380;
-const MAX_CANVAS_DPR = 2;
+const MAX_CANVAS_DPR = 1.5;
 
 const LAMP_FADE_DURATION_MS = 340;
 const NEWSPAPER_FOLD_DURATION_MS = 650;
@@ -125,7 +124,8 @@ export function ImmersiveWorldCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [roomId, setRoomId] = useState<SimRoomId>('hub');
-  const [hoverLabel, setHoverLabel] = useState<{ text: string; x: number; y: number } | null>(null);
+  const [hoverText, setHoverText] = useState<string | null>(null);
+  const hoverTooltipRef = useRef<HTMLDivElement>(null);
   const [welcomeVisible, setWelcomeVisible] = useState<boolean>(false);
 
   const lockedRef = useRef(interactionLocked);
@@ -327,110 +327,134 @@ export function ImmersiveWorldCanvas({
     };
   }, []);
 
-  // Eagerly preload and decode all 5 DAY and 5 STARRY NIGHT room illustrations
+  // Two-phase image preloading: load only the visible Lounge + current-theme assets immediately,
+  // then calmly stream the remaining rooms & opposite-theme paintings sequentially during idle time.
   useEffect(() => {
     let active = true;
-    for (const id of SIM_ROOM_ORDER) {
-      const dayImg = new Image();
-      dayImg.decoding = 'async';
-      dayImg.src = SIM_ROOMS[id].image;
-      dayImg.onload = () => {
-        if (!active) return;
-        imagesRef.current[id] = dayImg;
-        if (typeof dayImg.decode === 'function') {
-          void dayImg.decode().catch(() => {});
-        }
-        if (id === roomIdRef.current && !transitionActiveRef.current) {
-          resetCameraForRoom(id, true);
-        } else {
-          scheduleRender();
-        }
-      };
-      dayImg.onerror = () => {
-        if (!active) return;
-        scheduleRender();
-      };
+    const isDarkNow = isDarkRef.current;
 
-      // Preload single unified high-res painting per room (night lighting is composited pixel-aligned!)
+    const loadImg = (src: string, onReady: (img: HTMLImageElement) => void): Promise<void> =>
+      new Promise((resolve) => {
+        if (!active) {
+          resolve();
+          return;
+        }
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (active) onReady(img);
+          resolve();
+        };
+        img.onerror = () => {
+          if (active) scheduleRender();
+          resolve();
+        };
+        img.src = src;
+      });
+
+    const loadRoomDay = (id: SimRoomId) =>
+      imagesRef.current[id]
+        ? Promise.resolve()
+        : loadImg(SIM_ROOMS[id].image, (img) => {
+            imagesRef.current[id] = img;
+            if (id === roomIdRef.current && !transitionActiveRef.current) {
+              resetCameraForRoom(id, true);
+            } else {
+              scheduleRender();
+            }
+          });
+
+    const loadRoomNight = (id: SimRoomId) => {
       const nightUrl = SIM_ROOMS[id].nightImage;
-      if (nightUrl && nightUrl !== SIM_ROOMS[id].image) {
-        const nightImg = new Image();
-        nightImg.decoding = 'async';
-        nightImg.src = nightUrl;
-        nightImg.onload = () => {
-          if (!active) return;
-          nightImagesRef.current[id] = nightImg;
-          if (typeof nightImg.decode === 'function') {
-            void nightImg.decode().catch(() => {});
-          }
-          if (id === roomIdRef.current && isDarkRef.current) {
+      if (!nightUrl || nightUrl === SIM_ROOMS[id].image || nightImagesRef.current[id]) {
+        return Promise.resolve();
+      }
+      return loadImg(nightUrl, (img) => {
+        nightImagesRef.current[id] = img;
+        if (id === roomIdRef.current && isDarkRef.current) {
+          scheduleRender();
+        }
+      });
+    };
+
+    const loadHubReadingDay = () =>
+      hubReadingImgRef.current
+        ? Promise.resolve()
+        : loadImg(HUB_READING_IMAGE, (img) => {
+            hubReadingImgRef.current = img;
+            if (roomIdRef.current === 'hub') scheduleRender();
+          });
+
+    const loadHubReadingNight = () =>
+      !HUB_NIGHT_READING_IMAGE || hubNightReadingImgRef.current
+        ? Promise.resolve()
+        : loadImg(HUB_NIGHT_READING_IMAGE, (img) => {
+            hubNightReadingImgRef.current = img;
+            if (roomIdRef.current === 'hub' && isDarkRef.current) scheduleRender();
+          });
+
+    const loadArt = (key: 'knowledge' | 'wings' | 'verse' | 'birds') =>
+      artworkImagesRef.current[key]
+        ? Promise.resolve()
+        : loadImg(ARTWORK_FRAMES[key].image, (img) => {
+            artworkImagesRef.current[key] = img;
             scheduleRender();
-          }
-        };
-        nightImg.onerror = () => {
-          if (!active) return;
-          scheduleRender();
-        };
-      }
-    }
-    const readingImg = new Image();
-    readingImg.decoding = 'async';
-    readingImg.src = HUB_READING_IMAGE;
-    readingImg.onload = () => {
-      if (!active) return;
-      hubReadingImgRef.current = readingImg;
-      if (typeof readingImg.decode === 'function') {
-        void readingImg.decode().catch(() => {});
-      }
-      if (roomIdRef.current === 'hub') {
-        scheduleRender();
+          });
+
+    // Phase 1: prioritize currently visible Lounge scene & framed prints immediately
+    const priorityTasks: Array<Promise<void>> = [
+      loadRoomDay('hub'),
+      ...(isDarkNow ? [loadRoomNight('hub'), loadHubReadingNight()] : [loadHubReadingDay()]),
+      loadArt('verse'),
+      loadArt('birds'),
+      loadArt('wings'),
+    ];
+
+    let idleHandle: number | null = null;
+    let fallbackTimer: number | null = null;
+
+    const startBackgroundQueue = async () => {
+      const deferredTasks: Array<() => Promise<void>> = [
+        () => (isDarkNow ? loadHubReadingDay() : loadHubReadingNight()),
+        () => (isDarkNow ? Promise.resolve() : loadRoomNight('hub')),
+        () => loadRoomDay('tech'),
+        () => loadRoomNight('tech'),
+        () => loadRoomDay('design'),
+        () => loadRoomNight('design'),
+        () => loadRoomDay('math'),
+        () => loadRoomNight('math'),
+        () => loadRoomDay('library'),
+        () => loadRoomNight('library'),
+        () => loadArt('knowledge'),
+      ];
+      for (const task of deferredTasks) {
+        if (!active) return;
+        await task();
       }
     };
-    readingImg.onerror = () => {
+
+    void Promise.all(priorityTasks).then(() => {
       if (!active) return;
-      scheduleRender();
-    };
-
-    if (HUB_NIGHT_READING_IMAGE) {
-      const nightReadingImg = new Image();
-      nightReadingImg.decoding = 'async';
-      nightReadingImg.src = HUB_NIGHT_READING_IMAGE;
-      nightReadingImg.onload = () => {
-        if (!active) return;
-        hubNightReadingImgRef.current = nightReadingImg;
-        if (typeof nightReadingImg.decode === 'function') {
-          void nightReadingImg.decode().catch(() => {});
-        }
-        if (roomIdRef.current === 'hub' && isDarkRef.current) {
-          scheduleRender();
-        }
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
       };
-      nightReadingImg.onerror = () => {
-        if (!active) return;
-        scheduleRender();
-      };
-    }
-
-    for (const key of ['knowledge', 'wings', 'verse', 'birds'] as const) {
-      const artImg = new Image();
-      artImg.decoding = 'async';
-      artImg.src = ARTWORK_FRAMES[key].image;
-      artImg.onload = () => {
-        if (!active) return;
-        artworkImagesRef.current[key] = artImg;
-        if (typeof artImg.decode === 'function') {
-          void artImg.decode().catch(() => {});
-        }
-        scheduleRender();
-      };
-      artImg.onerror = () => {
-        if (!active) return;
-        scheduleRender();
-      };
-    }
+      if (typeof win.requestIdleCallback === 'function') {
+        idleHandle = win.requestIdleCallback(() => void startBackgroundQueue(), { timeout: 1400 });
+      } else {
+        fallbackTimer = window.setTimeout(() => void startBackgroundQueue(), 700);
+      }
+    });
 
     return () => {
       active = false;
+      const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (idleHandle !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleHandle);
+      }
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+      }
     };
   }, [resetCameraForRoom, scheduleRender]);
 
@@ -572,7 +596,7 @@ export function ImmersiveWorldCanvas({
   useEffect(() => {
     if (interactionLocked) {
       hoverRef.current = null;
-      setHoverLabel(null);
+      setHoverText(null);
       pointersRef.current.clear();
       dragStartRef.current = null;
       lastDragPointRef.current = null;
@@ -1422,7 +1446,7 @@ export function ImmersiveWorldCanvas({
       lastDragPointRef.current = pt;
       lastDragTimeRef.current = performance.now();
       dragMovedRef.current = false;
-      setHoverLabel(null);
+      setHoverText(null);
       setCanvasCursor('grabbing');
     } else if (pointersRef.current.size === 2) {
       dragMovedRef.current = true;
@@ -1453,14 +1477,19 @@ export function ImmersiveWorldCanvas({
             y: item.y,
             radiusPct: hit.kind === 'door' ? 14 : 16,
           };
-          setHoverLabel({ text: label, x: pt.x, y: pt.y });
+          const tx = Math.max(76, Math.min(viewportRef.current.width - 76, pt.x));
+          const ty = Math.max(36, pt.y - 14);
+          if (hoverTooltipRef.current) {
+            hoverTooltipRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -100%)`;
+          }
           if (prevHoverId !== item.id) {
+            setHoverText(label);
             setCanvasCursor('pointer');
             scheduleRender();
           }
         } else if (prevHoverId !== null) {
           hoverRef.current = null;
-          setHoverLabel(null);
+          setHoverText(null);
           setCanvasCursor('grab');
           scheduleRender();
         }
@@ -1703,7 +1732,7 @@ export function ImmersiveWorldCanvas({
   const handlePointerLeave = () => {
     if (pointersRef.current.size === 0 && hoverRef.current !== null) {
       hoverRef.current = null;
-      setHoverLabel(null);
+      setHoverText(null);
       setCanvasCursor('grab');
       scheduleRender();
     }
@@ -1825,19 +1854,17 @@ export function ImmersiveWorldCanvas({
         />
       )}
 
-      {/* Subtle contextual label on hover only (zero permanent clutter) */}
-      {hoverLabel && !interactionLocked && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg border border-[#FF8340]/45 bg-[#171717]/94 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#F5F5F5] shadow-md transition-opacity"
-          style={{
-            left: Math.max(76, Math.min(viewportRef.current.width - 76, hoverLabel.x)),
-            top: Math.max(36, hoverLabel.y - 14),
-          }}
-        >
-          {hoverLabel.text}
-        </div>
-      )}
+      {/* Subtle contextual label on hover only (moved via compositor transform, zero per-pixel re-renders) */}
+      <div
+        ref={hoverTooltipRef}
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-0 top-0 z-20 rounded-lg border border-[#FF8340]/45 bg-[#171717]/94 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#F5F5F5] shadow-md transition-opacity duration-100 ${
+          hoverText && !interactionLocked ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ transform: 'translate3d(-9999px, -9999px, 0)' }}
+      >
+        {hoverText ?? ''}
+      </div>
 
       {/* Hand-sketched interactive mini-floorplan linking all 5 studio rooms seamlessly */}
       <StudioFloorplan

@@ -46,7 +46,7 @@ export function WallClockModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/78 p-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/86 p-4"
     >
       <div
         className="animate-overlay-rise relative flex w-full max-w-[360px] flex-col items-center overflow-hidden rounded-2xl border border-[#2E2E2E] bg-[#1F1F1F] px-6 pt-5 pb-6 text-[#F5F5F5] shadow-2xl transition-colors"

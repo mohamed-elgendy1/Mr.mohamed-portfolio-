@@ -116,7 +116,7 @@ export function ArtworkFrameModal({
       aria-modal="true"
       aria-label={spec.quote}
       data-testid={`artwork-modal-${variant}`}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/78 p-4 backdrop-blur-[4px] transition-opacity duration-200 sm:p-6 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/86 p-4 transition-opacity duration-200 sm:p-6 ${
         entered ? 'opacity-100' : 'opacity-0'
       }`}
       onClick={handleClose}

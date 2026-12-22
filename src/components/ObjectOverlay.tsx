@@ -58,7 +58,7 @@ export function ObjectOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/78 p-3 sm:p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/84 p-3 sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();

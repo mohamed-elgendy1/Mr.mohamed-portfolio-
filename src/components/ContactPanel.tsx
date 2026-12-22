@@ -63,7 +63,7 @@ export function ContactPanel({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/78 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/84 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
