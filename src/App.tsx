@@ -94,7 +94,7 @@ export default function App() {
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = safeStorageGet(THEME_STORAGE_KEY);
-    return saved === 'dark' ? 'dark' : 'light';
+    return saved === 'light' ? 'light' : 'dark';
   });
 
   const [dataset, setDataset] = useState<PortfolioDataset>(INITIAL_PORTFOLIO_DATA);

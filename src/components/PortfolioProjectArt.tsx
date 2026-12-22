@@ -6,8 +6,8 @@ interface PortfolioProjectArtProps {
 }
 
 /**
- * Editorial monochrome + warm-orange vector thumbnails matched to each project category
- * for the dark charcoal (#171717) external landing page.
+ * Vibrant 4-color sticky-note vector thumbnails adapted for both crisp Light (Day)
+ * and rich Charcoal Dark (Night) modes.
  */
 export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProps) {
   switch (category) {
@@ -15,27 +15,53 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#161616]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#ECFCCB] dark:bg-[#17210D]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
             <defs>
               <pattern id="sw-np-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <path d="M24 0H0V24" fill="none" stroke="#383838" strokeOpacity="0.45" strokeWidth="1" />
+                <path
+                  d="M24 0H0V24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity="0.14"
+                  strokeWidth="1"
+                  className="text-[#365314] dark:text-[#C5FF41]"
+                />
               </pattern>
             </defs>
             <rect width="320" height="200" fill="url(#sw-np-grid)" />
-            <line x1="36" y1="148" x2="284" y2="148" stroke="#525252" strokeWidth="1.2" />
-            <line x1="160" y1="26" x2="160" y2="176" stroke="#525252" strokeWidth="1.2" />
+            <line
+              x1="36"
+              y1="148"
+              x2="284"
+              y2="148"
+              stroke="currentColor"
+              strokeOpacity="0.4"
+              strokeWidth="1.2"
+              className="text-[#365314] dark:text-[#C5FF41]"
+            />
+            <line
+              x1="160"
+              y1="26"
+              x2="160"
+              y2="176"
+              stroke="currentColor"
+              strokeOpacity="0.4"
+              strokeWidth="1.2"
+              className="text-[#365314] dark:text-[#C5FF41]"
+            />
             <path
               d="M72 148 Q160 14 248 148"
               fill="none"
-              stroke="#FF8340"
-              strokeWidth="2.6"
+              stroke="currentColor"
+              strokeWidth="3.4"
               strokeLinecap="round"
+              className="text-[#3F6212] dark:text-[#C5FF41]"
             />
-            <circle cx="160" cy="81" r="5" fill="#F5F5F5" />
-            <circle cx="106" cy="111" r="3.5" fill="#FF8340" />
-            <circle cx="214" cy="111" r="3.5" fill="#FF8340" />
+            <circle cx="160" cy="81" r="6" className="fill-[#121212] dark:fill-white" />
+            <circle cx="106" cy="111" r="4" className="fill-[#65A30D] dark:fill-[#C5FF41]" />
+            <circle cx="214" cy="111" r="4" className="fill-[#65A30D] dark:fill-[#C5FF41]" />
           </svg>
         </div>
       );
@@ -44,17 +70,58 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#161616]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#FFF1EB] dark:bg-[#26120B]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
-            <rect x="52" y="34" width="110" height="132" rx="6" fill="#222222" stroke="#383838" strokeWidth="1.2" />
-            <circle cx="107" cy="86" r="28" fill="#FF8340" fillOpacity="0.82" />
-            <rect x="74" y="130" width="66" height="8" rx="4" fill="#383838" />
-            <rect x="178" y="34" width="90" height="60" rx="6" fill="#242424" stroke="#383838" strokeWidth="1.2" />
-            <line x1="196" y1="58" x2="250" y2="58" stroke="#F5F5F5" strokeOpacity="0.8" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="196" y1="72" x2="236" y2="72" stroke="#8A8A8A" strokeWidth="1.8" strokeLinecap="round" />
-            <rect x="178" y="106" width="90" height="60" rx="6" fill="#1F1F1F" stroke="#FF8340" strokeOpacity="0.45" strokeWidth="1.2" />
-            <path d="M196 146 L223 120 L250 146 Z" fill="none" stroke="#F5F5F5" strokeWidth="1.8" strokeLinejoin="round" />
+            <rect
+              x="52"
+              y="34"
+              width="110"
+              height="132"
+              rx="8"
+              className="fill-white stroke-[#F46C38]/50 dark:fill-[#321910]"
+              strokeWidth="1.2"
+            />
+            <circle cx="107" cy="86" r="28" fill="#F46C38" />
+            <rect x="74" y="130" width="66" height="8" rx="4" className="fill-[#121212]/20 dark:fill-white/35" />
+            <rect
+              x="178"
+              y="34"
+              width="90"
+              height="60"
+              rx="8"
+              className="fill-white stroke-[#F46C38]/40 dark:fill-[#321910]"
+              strokeWidth="1.2"
+            />
+            <line
+              x1="196"
+              y1="58"
+              x2="250"
+              y2="58"
+              className="stroke-[#121212]/80 dark:stroke-white/90"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <line x1="196" y1="72" x2="236" y2="72" stroke="#F46C38" strokeWidth="2" strokeLinecap="round" />
+            <rect
+              x="178"
+              y="106"
+              width="90"
+              height="60"
+              rx="8"
+              fill="#E25420"
+              fillOpacity="0.16"
+              stroke="#F46C38"
+              strokeOpacity="0.65"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M196 146 L223 120 L250 146 Z"
+              fill="none"
+              className="stroke-[#121212] dark:stroke-white"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
       );
@@ -64,17 +131,33 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#161616]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#EFF6FF] dark:bg-[#0E1A30]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
-            <rect x="44" y="34" width="232" height="132" rx="6" fill="#1F1F1F" stroke="#383838" strokeWidth="1.4" />
-            <line x1="44" y1="68" x2="276" y2="68" stroke="#2E2E2E" strokeWidth="1.2" />
-            <rect x="64" y="88" width="56" height="58" rx="4" fill="#FF8340" fillOpacity="0.2" stroke="#FF8340" strokeOpacity="0.55" strokeWidth="1.2" />
-            <line x1="138" y1="96" x2="254" y2="96" stroke="#F5F5F5" strokeOpacity="0.88" strokeWidth="2.4" strokeLinecap="round" />
-            <line x1="138" y1="114" x2="234" y2="114" stroke="#8A8A8A" strokeWidth="2" strokeLinecap="round" />
-            <line x1="138" y1="132" x2="208" y2="132" stroke="#525252" strokeWidth="2" strokeLinecap="round" />
-            <circle cx="68" cy="51" r="4" fill="#FF8340" />
-            <line x1="84" y1="51" x2="148" y2="51" stroke="#8A8A8A" strokeWidth="2" strokeLinecap="round" />
+            <rect
+              x="44"
+              y="34"
+              width="232"
+              height="132"
+              rx="8"
+              className="fill-white stroke-[#3B82F6]/45 dark:fill-[#132444]"
+              strokeWidth="1.4"
+            />
+            <line x1="44" y1="68" x2="276" y2="68" stroke="#3B82F6" strokeOpacity="0.25" strokeWidth="1.2" />
+            <rect x="64" y="88" width="56" height="58" rx="6" fill="#2563EB" fillOpacity="0.25" stroke="#2563EB" strokeWidth="1.4" />
+            <line
+              x1="138"
+              y1="96"
+              x2="254"
+              y2="96"
+              className="stroke-[#121212]/85 dark:stroke-white/92"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <line x1="138" y1="114" x2="234" y2="114" className="stroke-[#2563EB] dark:stroke-[#93C5FD]" strokeWidth="2" strokeLinecap="round" />
+            <line x1="138" y1="132" x2="208" y2="132" stroke="#3B82F6" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="68" cy="51" r="4.5" fill="#2563EB" />
+            <line x1="84" y1="51" x2="148" y2="51" className="stroke-[#2563EB] dark:stroke-[#93C5FD]" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </div>
       );
@@ -83,15 +166,28 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#161616]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#ECFCCB] dark:bg-[#17210D]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
-            <circle cx="112" cy="100" r="38" fill="none" stroke="#FF8340" strokeWidth="2" strokeDasharray="5 4" />
-            <polygon points="112,72 136,118 88,118" fill="#FF8340" fillOpacity="0.2" stroke="#F5F5F5" strokeWidth="1.8" strokeLinejoin="round" />
-            <rect x="176" y="66" width="66" height="66" rx="10" fill="#1F1F1F" stroke="#383838" strokeWidth="1.8" />
-            <circle cx="195" cy="85" r="4.5" fill="#FF8340" />
-            <circle cx="223" cy="113" r="4.5" fill="#FF8340" />
-            <circle cx="209" cy="99" r="4.5" fill="#F5F5F5" />
+            <circle cx="112" cy="100" r="38" fill="none" className="stroke-[#3F6212] dark:stroke-[#C5FF41]" strokeWidth="2.2" strokeDasharray="6 4" />
+            <polygon
+              points="112,72 136,118 88,118"
+              className="fill-[#C5FF41]/45 stroke-[#121212] dark:fill-[#C5FF41]/28 dark:stroke-white"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="176"
+              y="66"
+              width="66"
+              height="66"
+              rx="12"
+              className="fill-white stroke-[#3F6212]/60 dark:fill-[#233213] dark:stroke-[#C5FF41]/65"
+              strokeWidth="1.8"
+            />
+            <circle cx="195" cy="85" r="4.8" className="fill-[#3F6212] dark:fill-[#C5FF41]" />
+            <circle cx="223" cy="113" r="4.8" className="fill-[#3F6212] dark:fill-[#C5FF41]" />
+            <circle cx="209" cy="99" r="4.8" className="fill-[#121212] dark:fill-white" />
           </svg>
         </div>
       );
@@ -100,15 +196,23 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#161616]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#FFF1EB] dark:bg-[#26120B]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
-            <rect x="64" y="40" width="192" height="116" rx="6" fill="#1F1F1F" stroke="#383838" strokeWidth="1.4" />
-            <rect x="82" y="60" width="76" height="74" rx="4" fill="#FF8340" fillOpacity="0.18" stroke="#FF8340" strokeOpacity="0.5" strokeWidth="1.2" />
-            <line x1="176" y1="68" x2="236" y2="68" stroke="#F5F5F5" strokeWidth="2.4" strokeLinecap="round" />
-            <line x1="176" y1="86" x2="226" y2="86" stroke="#8A8A8A" strokeWidth="2" strokeLinecap="round" />
-            <line x1="176" y1="104" x2="232" y2="104" stroke="#525252" strokeWidth="2" strokeLinecap="round" />
-            <line x1="128" y1="170" x2="192" y2="170" stroke="#FF8340" strokeOpacity="0.7" strokeWidth="2" strokeLinecap="round" />
+            <rect
+              x="64"
+              y="40"
+              width="192"
+              height="116"
+              rx="8"
+              className="fill-white stroke-[#F46C38]/50 dark:fill-[#321910]"
+              strokeWidth="1.4"
+            />
+            <rect x="82" y="60" width="76" height="74" rx="6" fill="#E25420" fillOpacity="0.28" stroke="#F46C38" strokeWidth="1.4" />
+            <line x1="176" y1="68" x2="236" y2="68" className="stroke-[#121212] dark:stroke-white" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1="176" y1="86" x2="226" y2="86" className="stroke-[#E25420] dark:stroke-[#FDBA74]" strokeWidth="2" strokeLinecap="round" />
+            <line x1="176" y1="104" x2="232" y2="104" stroke="#F46C38" strokeOpacity="0.7" strokeWidth="2" strokeLinecap="round" />
+            <line x1="128" y1="170" x2="192" y2="170" stroke="#F46C38" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
         </div>
       );
@@ -118,18 +222,18 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#161616]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#F5F3FF] dark:bg-[#1D1132]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
-            <line x1="90" y1="112" x2="160" y2="62" stroke="#525252" strokeWidth="1.6" />
-            <line x1="160" y1="62" x2="230" y2="112" stroke="#525252" strokeWidth="1.6" />
-            <line x1="90" y1="112" x2="160" y2="146" stroke="#FF8340" strokeOpacity="0.65" strokeWidth="1.6" />
-            <line x1="230" y1="112" x2="160" y2="146" stroke="#FF8340" strokeOpacity="0.65" strokeWidth="1.6" />
-            <line x1="160" y1="62" x2="160" y2="146" stroke="#383838" strokeWidth="1.2" strokeDasharray="4 4" />
-            <circle cx="160" cy="62" r="11" fill="#F5F5F5" />
-            <circle cx="90" cy="112" r="8" fill="#FF8340" />
-            <circle cx="230" cy="112" r="8" fill="#383838" stroke="#8A8A8A" strokeWidth="1.5" />
-            <circle cx="160" cy="146" r="7" fill="#262626" stroke="#FF8340" strokeWidth="1.8" />
+            <line x1="90" y1="112" x2="160" y2="62" className="stroke-[#7C3AED]/55 dark:stroke-[#C4B5FD]/55" strokeWidth="1.8" />
+            <line x1="160" y1="62" x2="230" y2="112" className="stroke-[#7C3AED]/55 dark:stroke-[#C4B5FD]/55" strokeWidth="1.8" />
+            <line x1="90" y1="112" x2="160" y2="146" className="stroke-[#7C3AED] dark:stroke-[#A78BFA]" strokeWidth="1.8" />
+            <line x1="230" y1="112" x2="160" y2="146" className="stroke-[#7C3AED] dark:stroke-[#A78BFA]" strokeWidth="1.8" />
+            <line x1="160" y1="62" x2="160" y2="146" stroke="#7C3AED" strokeOpacity="0.5" strokeWidth="1.4" strokeDasharray="4 4" />
+            <circle cx="160" cy="62" r="11.5" className="fill-[#121212] dark:fill-white" />
+            <circle cx="90" cy="112" r="8.5" className="fill-[#7C3AED] dark:fill-[#A78BFA]" />
+            <circle cx="230" cy="112" r="8.5" fill="#7C3AED" className="stroke-white dark:stroke-[#DDD6FE]" strokeWidth="1.8" />
+            <circle cx="160" cy="146" r="7.5" className="fill-white stroke-[#7C3AED] dark:fill-[#2E1065] dark:stroke-[#C4B5FD]" strokeWidth="2" />
           </svg>
         </div>
       );
@@ -138,15 +242,23 @@ export function PortfolioProjectArt({ category, title }: PortfolioProjectArtProp
       return (
         <div
           aria-label={title}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#161616]"
+          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#EFF6FF] dark:bg-[#0E1A30]"
         >
           <svg viewBox="0 0 320 200" className="h-full w-full" aria-hidden="true">
-            <rect x="108" y="34" width="104" height="132" rx="6" fill="#1F1F1F" stroke="#383838" strokeWidth="1.4" />
-            <line x1="126" y1="62" x2="194" y2="62" stroke="#F5F5F5" strokeWidth="2.4" strokeLinecap="round" />
-            <line x1="126" y1="84" x2="188" y2="84" stroke="#8A8A8A" strokeWidth="1.8" strokeLinecap="round" />
-            <line x1="126" y1="100" x2="180" y2="100" stroke="#525252" strokeWidth="1.8" strokeLinecap="round" />
-            <line x1="126" y1="116" x2="190" y2="116" stroke="#525252" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="140" cy="140" r="9" fill="none" stroke="#FF8340" strokeWidth="2" />
+            <rect
+              x="108"
+              y="34"
+              width="104"
+              height="132"
+              rx="8"
+              className="fill-white stroke-[#2563EB]/50 dark:fill-[#132444] dark:stroke-[#60A5FA]/50"
+              strokeWidth="1.4"
+            />
+            <line x1="126" y1="62" x2="194" y2="62" className="stroke-[#121212] dark:stroke-white" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1="126" y1="84" x2="188" y2="84" className="stroke-[#2563EB] dark:stroke-[#93C5FD]" strokeWidth="1.8" strokeLinecap="round" />
+            <line x1="126" y1="100" x2="180" y2="100" stroke="#3B82F6" strokeOpacity="0.7" strokeWidth="1.8" strokeLinecap="round" />
+            <line x1="126" y1="116" x2="190" y2="116" stroke="#3B82F6" strokeOpacity="0.7" strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx="140" cy="140" r="9.5" fill="none" className="stroke-[#2563EB] dark:stroke-[#60A5FA]" strokeWidth="2.2" />
           </svg>
         </div>
       );

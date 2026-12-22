@@ -2,21 +2,21 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --color-forest: #f5f5f5;
-  --color-forest-deep: #ffffff;
-  --color-sage: #a3a3a3;
-  --color-sage-soft: #383838;
-  --color-sage-mist: #242424;
-  --color-paper: #171717;
-  --color-paper-warm: #1c1c1c;
-  --color-surface: #1f1f1f;
-  --color-paper-edge: #2e2e2e;
-  --color-amber: #ff8340;
-  --color-amber-soft: #ff985e;
-  --color-lavender: #a3a3a3;
-  --color-lavender-soft: #2a2a2a;
-  --color-ink: #f5f5f5;
-  --color-ink-muted: #8a8a8a;
+  --color-forest: #121212;
+  --color-forest-deep: #0a0a0a;
+  --color-sage: #525252;
+  --color-sage-soft: #d6d3cd;
+  --color-sage-mist: #efede7;
+  --color-paper: #f6f5f0;
+  --color-paper-warm: #efede7;
+  --color-surface: #ffffff;
+  --color-paper-edge: #e2dfd8;
+  --color-amber: #e25420;
+  --color-amber-soft: #f46c38;
+  --color-lavender: #6d28d9;
+  --color-lavender-soft: #f5f3ff;
+  --color-ink: #121212;
+  --color-ink-muted: #5c5c5c;
   --font-serif: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-arabic: "Cairo", system-ui, -apple-system, sans-serif;
@@ -127,12 +127,12 @@ html[lang="ar"] .font-body {
   animation: room-arrive 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Subtle dark architectural grid surface unified with #171717 identity */
+/* Subtle architectural grid surface adapted for both Light (Day) and Dark (Night) */
 .cutting-mat-bg {
   background-color: var(--color-paper);
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(18, 18, 18, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 18, 18, 0.04) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
@@ -144,12 +144,12 @@ html[lang="ar"] .font-body {
   background-size: 32px 32px;
 }
 
-/* Charcoal frame board unified with #1F1F1F / #2E2E2E identity */
+/* Frame board adapted for both Light (Day) and Dark (Night) */
 .cutting-mat-board {
-  background-color: #1a1a1a;
+  background-color: #eceae3;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(18, 18, 18, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 18, 18, 0.05) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -376,25 +376,177 @@ input[type="search"]::-webkit-search-results-decoration {
  * (:root / .dark) remains 100% untouched visually and functionally.
  * ============================================================================ */
 .sawad-entrance {
-  --sw-bg: #171717;
-  --sw-surface: #1f1f1f;
-  --sw-surface-elevated: #242424;
-  --sw-surface-hover: #262626;
-  --sw-border: #2e2e2e;
-  --sw-border-strong: #3d3d3d;
-  --sw-accent: #ff8340;
-  --sw-accent-hover: #ff985e;
-  --sw-accent-soft: rgba(255, 131, 64, 0.14);
-  --sw-text: #f5f5f5;
-  --sw-muted: #8a8a8a;
-  --sw-muted-light: #b5b5b5;
-  --sw-ghost: #383838;
+  --sw-bg: #f5f4ef;
+  --sw-surface: #ffffff;
+  --sw-surface-elevated: #f0eee8;
+  --sw-surface-hover: #ebe8e0;
+  --sw-border: #e1ded7;
+  --sw-border-strong: #c8c4bb;
+  --sw-accent: #e25420;
+  --sw-accent-strong: #e25420;
+  --sw-accent-hover: #f46c38;
+  --sw-accent-soft: rgba(244, 108, 56, 0.14);
+  --sw-green: #c5ff41;
+  --sw-green-ink: #121212;
+  --sw-blue: #2563eb;
+  --sw-blue-light: #2563eb;
+  --sw-purple: #7c3aed;
+  --sw-purple-light: #7c3aed;
+  --sw-text: #121212;
+  --sw-muted: #555555;
+  --sw-muted-light: #3f3f3f;
+  --sw-ghost: #c5c2ba;
   --sw-font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
   --sw-font-body: "Plus Jakarta Sans", system-ui, sans-serif;
 
   background-color: var(--sw-bg);
   color: var(--sw-text);
   font-family: var(--sw-font-body);
+  background-image: radial-gradient(rgba(18, 18, 18, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .sawad-entrance {
+  --sw-bg: #121212;
+  --sw-surface: #1b1b1b;
+  --sw-surface-elevated: #222222;
+  --sw-surface-hover: #262626;
+  --sw-border: #2c2c2c;
+  --sw-border-strong: #3d3d3d;
+  --sw-accent: #f46c38;
+  --sw-accent-strong: #e25420;
+  --sw-accent-hover: #ff8250;
+  --sw-accent-soft: rgba(244, 108, 56, 0.14);
+  --sw-green: #c5ff41;
+  --sw-green-ink: #121212;
+  --sw-blue: #2563eb;
+  --sw-blue-light: #60a5fa;
+  --sw-purple: #7c3aed;
+  --sw-purple-light: #a78bfa;
+  --sw-text: #f5f5f5;
+  --sw-muted: #9a9a9a;
+  --sw-muted-light: #c2c2c2;
+  --sw-ghost: #4a4a4a;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.sticky-note-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.sticky-note-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+}
+
+.dark .sticky-note-card:hover {
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+}
+
+.sticky-note-orange {
+  background-color: #e25420;
+  color: #ffffff;
+}
+
+.sticky-note-green {
+  background-color: #c5ff41;
+  color: #121212;
+}
+
+.sticky-note-blue {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.sticky-note-purple {
+  background-color: #7c3aed;
+  color: #ffffff;
+}
+
+/* Playful sticker sparkle & lightning bolt animations matching user reference video */
+@keyframes sticker-star-pop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9) rotate(-8deg);
+    opacity: 0.92;
+  }
+  28% {
+    transform: translate3d(-4px, -10px, 0) scale(1.1) rotate(12deg);
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(5px, -4px, 0) scale(0.95) rotate(-4deg);
+    opacity: 0.9;
+  }
+  82% {
+    transform: translate3d(2px, -12px, 0) scale(1.06) rotate(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.9) rotate(-8deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes sticker-bolt-glide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg) scale(1);
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(14px, -12px, 0) rotate(10deg) scale(1.08);
+    opacity: 0.98;
+  }
+  70% {
+    transform: translate3d(26px, -6px, 0) rotate(18deg) scale(0.96);
+    opacity: 0.92;
+  }
+}
+
+@keyframes sticker-twinkle-mini {
+  0%,
+  100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.18) rotate(22deg);
+    opacity: 1;
+  }
+}
+
+.sticker-star-anim {
+  animation: sticker-star-pop 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.sticker-bolt-anim {
+  animation: sticker-bolt-glide 4.2s cubic-bezier(0.36, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.sticker-mini-anim {
+  animation: sticker-twinkle-mini 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-note-card,
+  .sticky-note-card:hover,
+  .sticker-star-anim,
+  .sticker-bolt-anim,
+  .sticker-mini-anim {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 html[lang="ar"] .sawad-entrance {

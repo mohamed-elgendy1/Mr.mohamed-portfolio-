@@ -142,53 +142,35 @@ export function TopBar({
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-paper-edge)] bg-[var(--color-paper)] transition-colors">
       <div className="mx-auto flex h-14 max-w-[1680px] items-center justify-between gap-2 px-3 sm:h-16 sm:gap-6 sm:px-4">
-        {/* Zone 1: Hand-lettered brush-ink sketchbook brand wordmark */}
+        {/* Zone 1: Signature creative 'Mr. Mohamed Alaa' wordmark */}
         <button
           type="button"
           onClick={() => onNavigate('world')}
-          aria-label={`${t.brand} — ${t.tagline}`}
-          className="group flex shrink-0 items-center gap-3 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-forest)]"
+          aria-label={`Mr. Mohamed Alaa — ${t.tagline}`}
+          className="group flex shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5FF41]"
         >
-          <span className="relative inline-flex flex-col items-start -rotate-[1.2deg] transition-transform duration-150 group-hover:rotate-0">
-            <span className="font-brand-sketch relative z-10 flex items-center text-[22px] font-bold leading-[0.86] tracking-[-0.02em] text-[#F5F5F5] sm:text-[28px]">
-              {t.brand}
-              <svg
-                viewBox="0 0 18 16"
-                aria-hidden="true"
-                className="ms-1 -mt-3 h-3.5 w-3.5 text-[#FF8340]"
-              >
-                <path
-                  d="M4 11 C5 7, 6.5 4, 8 2"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M11 13 C12.5 10.5, 14.5 9, 16 7.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                />
-              </svg>
+          <span
+            dir="ltr"
+            className="relative inline-flex items-center gap-1.5 transition-transform duration-200 group-hover:scale-[1.02]"
+          >
+            {/* Tilted sticky-note educator prefix badge */}
+            <span className="sawad-display relative inline-flex -rotate-6 items-center justify-center rounded-md bg-[#C5FF41] px-1.5 py-0.5 text-[11px] font-extrabold leading-none tracking-tight text-[#121212] shadow-[0_2px_0_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:rotate-0 sm:px-2 sm:py-1 sm:text-[12px]">
+              Mr.
             </span>
-            <svg
-              viewBox="0 0 150 10"
+
+            {/* Two-tone display wordmark */}
+            <span className="font-brand-sketch flex items-baseline gap-1 text-[17px] font-extrabold leading-none tracking-[-0.03em] text-[#121212] dark:text-[#F5F5F5] sm:text-[22px]">
+              <span>Mohamed</span>
+              <span className="text-[#E25420] dark:text-[#F46C38]">Alaa</span>
+            </span>
+
+            {/* Tiny crisp geometric degree/spark diamond accent */}
+            <span
               aria-hidden="true"
-              className="mt-0.5 h-2 w-full text-[#FF8340]"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M2 7 C42 2, 106 2, 148 6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-            </svg>
+              className="mb-3 hidden h-2 w-2 rotate-45 rounded-[1.5px] bg-[#60A5FA] transition-transform duration-200 group-hover:rotate-90 sm:inline-block"
+            />
           </span>
-          <span className="hidden text-[11px] font-medium text-[var(--color-ink-muted)] lg:inline">
+          <span className="hidden text-[11px] font-medium text-[var(--color-ink-muted)] xl:inline">
             · {t.tagline}
           </span>
         </button>
@@ -340,7 +322,12 @@ export function TopBar({
             type="button"
             onClick={onToggleLanguage}
             aria-label={t.nav.languageToggleAria}
-            className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-[#FF8340] px-2.5 py-2 text-xs font-bold text-[#171717] transition-colors hover:bg-[#FF985E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8340] sm:px-3.5"
+            title={t.nav.languageToggleAria}
+            className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-[#E25420] text-white transition-colors hover:bg-[#F46C38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F46C38] ${
+              lang === 'en'
+                ? 'text-[13px] font-bold leading-none'
+                : 'text-[11px] font-extrabold tracking-tight leading-none'
+            }`}
           >
             {t.nav.languageToggle}
           </button>

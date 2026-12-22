@@ -282,7 +282,7 @@ export function InternalMenuDrawer({
             className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#FF8340] px-3 py-2.5 text-xs font-semibold text-[#171717] transition-colors hover:bg-[#ff945b]"
           >
             <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{lang === 'ar' ? 'English' : 'العربية'}</span>
+            <span>{lang === 'ar' ? 'en' : 'ع'}</span>
           </button>
         </div>
       </aside>
