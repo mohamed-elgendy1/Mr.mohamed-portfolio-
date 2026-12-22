@@ -28,36 +28,64 @@ export class LocalPortfolioRepository implements PortfolioRepository {
       if (!parsed.profile || !Array.isArray(parsed.projects)) {
         return cloneSeed();
       }
-      const savedVersion = parsed.version ?? 1;
-      if (savedVersion < INITIAL_PORTFOLIO_DATA.version) {
-        const fresh = cloneSeed();
-        const upgraded: PortfolioDataset = {
-          ...fresh,
-          profile: {
-            ...fresh.profile,
-            contactEmail: parsed.profile.contactEmail ?? fresh.profile.contactEmail,
-          },
+      const freshSeed = cloneSeed();
+      const loadedVersion = parsed.version ?? 1;
+      let projects = parsed.projects;
+      let resources = Array.isArray(parsed.resources)
+        ? parsed.resources
+        : freshSeed.resources;
+      let achievements = Array.isArray(parsed.achievements)
+        ? parsed.achievements
+        : freshSeed.achievements;
+
+      // Upgrade cached v1/v2/v3 datasets in place so all real published work always appears
+      if (loadedVersion < freshSeed.version) {
+        const mergeProjectIfEmpty = (projectId: string) => {
+          const freshProj = freshSeed.projects.find((p) => p.id === projectId);
+          if (!freshProj) return;
+          const idx = projects.findIndex((p) => p.id === projectId);
+          if (idx === -1) {
+            projects = [...projects, freshProj];
+          } else if (projects[idx].externalLinks.length === 0) {
+            projects = projects.map((p, i) => (i === idx ? freshProj : p));
+          }
         };
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(upgraded));
-        } catch {
-          // Ignore storage quota issues
+
+        mergeProjectIfEmpty('tpl-notebooklm');
+        mergeProjectIfEmpty('tpl-canvas-lms');
+        mergeProjectIfEmpty('tpl-google-ai-studio');
+
+        for (const resId of ['res-notebooklm-comic', 'res-mathspace-platform']) {
+          const freshRes = freshSeed.resources.find((r) => r.id === resId);
+          if (freshRes && !resources.some((r) => r.id === resId)) {
+            resources = [...resources, freshRes];
+          }
         }
-        return upgraded;
+
+        const freshNbAch = freshSeed.achievements.find((a) => a.id === 'ach-notebooklm-showcase');
+        if (freshNbAch && !achievements.some((a) => a.id === 'ach-notebooklm-showcase')) {
+          achievements = [
+            ...achievements.filter((a) => a.id !== 'ach-slot-highlight'),
+            freshNbAch,
+          ];
+        }
+        for (const achId of ['ach-gemini-canvas', 'ach-pyrokinematics-3d', 'ach-mathspace-k9']) {
+          const freshAch = freshSeed.achievements.find((a) => a.id === achId);
+          if (freshAch && !achievements.some((a) => a.id === achId)) {
+            achievements = [...achievements, freshAch];
+          }
+        }
       }
+
       return {
-        version: savedVersion,
+        version: freshSeed.version,
         profile: {
-          ...INITIAL_PORTFOLIO_DATA.profile,
+          ...freshSeed.profile,
           ...parsed.profile,
         },
-        projects: parsed.projects,
-        resources: Array.isArray(parsed.resources)
-          ? parsed.resources
-          : cloneSeed().resources,
-        achievements: Array.isArray(parsed.achievements)
-          ? parsed.achievements
-          : cloneSeed().achievements,
+        projects,
+        resources,
+        achievements,
       };
     } catch {
       return cloneSeed();

@@ -36,7 +36,7 @@ export function ProjectsView({
   const [draftTitleEn, setDraftTitleEn] = useState('');
   const [draftTitleAr, setDraftTitleAr] = useState('');
   const [draftCategory, setDraftCategory] = useState<ProjectCategoryId>(
-    initialCategory === 'all' ? 'math-lessons' : initialCategory
+    initialCategory === 'all' ? 'nearpod' : initialCategory
   );
   const [draftError, setDraftError] = useState('');
 
@@ -266,7 +266,7 @@ export function ProjectsView({
             {t.projects.allCategories} ({counts.all || 0})
           </button>
 
-          {PROJECT_CATEGORIES.filter((cat) => (counts[cat.id] || 0) > 0 || selectedCategory === cat.id).map((category) => {
+          {PROJECT_CATEGORIES.map((category) => {
             const active = selectedCategory === category.id;
             return (
               <button
@@ -328,13 +328,6 @@ export function ProjectsView({
                   category={project.category}
                   label={catMeta.shortLabel}
                   accentColor={catMeta.accentColor}
-                  coverImage={
-                    project.mediaEvidence[0]?.type === 'image'
-                      ? project.mediaEvidence[0].url
-                      : undefined
-                  }
-                  coverFit={project.mediaEvidence[0]?.fit}
-                  coverAlt={pickText(project.title, lang)}
                 />
 
                 <div className="flex flex-1 flex-col p-5">

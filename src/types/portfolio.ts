@@ -26,9 +26,6 @@ export type SectionView =
   | 'resources';
 
 export type ProjectCategoryId =
-  | 'math-lessons'
-  | 'stem-diploma'
-  | 'research'
   | 'nearpod'
   | 'canva-designs'
   | 'canva-lessons'
@@ -57,7 +54,6 @@ export interface ProjectMediaEvidence {
   type: 'image' | 'video' | 'pdf';
   caption: BilingualText;
   url: string; // Empty string means awaiting upload/link
-  fit?: 'cover' | 'contain';
 }
 
 export interface ProjectItem {

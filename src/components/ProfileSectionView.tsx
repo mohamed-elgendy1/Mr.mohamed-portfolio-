@@ -241,8 +241,8 @@ export function ProfileSectionView({
       heading: t.sections.mathPhilosophyHeading,
       body: pickText(profile.teachingPhilosophy, lang),
       browseLabel: t.sections.mathBrowseProjects,
-      targetCategory: 'math-lessons',
-      relatedCategories: ['math-lessons', 'stem-diploma', 'google-ai-studio'],
+      targetCategory: 'all',
+      relatedCategories: ['nearpod', 'canva-lessons', 'pdf-resources'],
     },
     'ai-technology': {
       objectId: 'laptop',
@@ -252,7 +252,7 @@ export function ProfileSectionView({
       body: pickText(profile.aiPhilosophy, lang),
       browseLabel: t.sections.aiBrowseProjects,
       targetCategory: 'google-ai-studio',
-      relatedCategories: ['google-ai-studio', 'math-lessons', 'research'],
+      relatedCategories: ['google-ai-studio', 'notebooklm', 'canvas-lms'],
     },
     'design-gallery': {
       objectId: 'drawing-tools',
@@ -262,7 +262,7 @@ export function ProfileSectionView({
       body: pickText(profile.designApproach, lang),
       browseLabel: t.sections.designBrowseProjects,
       targetCategory: 'canva-designs',
-      relatedCategories: ['canva-designs', 'presentations', 'stem-diploma'],
+      relatedCategories: ['canva-designs', 'canva-lessons', 'canva-games'],
     },
     presentations: {
       objectId: 'presentation-board',
@@ -272,7 +272,7 @@ export function ProfileSectionView({
       body: pickText(profile.presentationApproach, lang),
       browseLabel: t.sections.presentationsBrowseProjects,
       targetCategory: 'presentations',
-      relatedCategories: ['presentations', 'canva-designs', 'research'],
+      relatedCategories: ['presentations', 'nearpod', 'canva-lessons'],
     },
     resources: {
       objectId: 'documents',
@@ -281,8 +281,8 @@ export function ProfileSectionView({
       heading: t.sections.resourcesTitle,
       body: t.sections.storageNote,
       browseLabel: t.sections.mathBrowseProjects,
-      targetCategory: 'all',
-      relatedCategories: ['math-lessons', 'stem-diploma', 'research'],
+      targetCategory: 'pdf-resources',
+      relatedCategories: ['pdf-resources', 'canvas-lms', 'notebooklm'],
     },
   };
 

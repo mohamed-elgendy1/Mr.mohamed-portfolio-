@@ -39,7 +39,7 @@ export const PORTFOLIO_SECTIONS: StaticSectionEntry[] = [
       en: 'Teaching profile, geometry chalkboard & math sketchbook',
       ar: 'ملف التدريس وسبورة الهندسة ودفتر الرياضيات',
     },
-    keywords: 'mathematics math geometry algebra calculus equations quadratic functions ma.1.06 ma.1.07 trigonometry glossary رياضيات هندسة جبر مثلثات قاموس دروس',
+    keywords: 'mathematics math geometry algebra calculus equations quadratic functions رياضيات هندسة جبر',
     action: { type: 'section', view: 'mathematics' },
   },
   {
@@ -69,7 +69,7 @@ export const PORTFOLIO_SECTIONS: StaticSectionEntry[] = [
       en: 'Professional STEM Diploma, inquiry & interdisciplinary practice',
       ar: 'دبلوم STEM المهني والتعلم القائم على الاستقصاء',
     },
-    keywords: 'stem education science technology engineering mathematics diploma inquiry minya elmenya field visit mostafa khalil marwa shehata hala ismail ستيم تعليم دبلوم المنيا زيارة ميدانية',
+    keywords: 'stem education science technology engineering mathematics diploma inquiry ستيم تعليم دبلوم',
     action: { type: 'section', view: 'about' },
   },
   {
@@ -79,7 +79,7 @@ export const PORTFOLIO_SECTIONS: StaticSectionEntry[] = [
       en: 'Google AI Studio, NotebookLM & interactive learning workflows',
       ar: 'Google AI Studio و NotebookLM وسير العمل التفاعلي',
     },
-    keywords: 'ai technology artificial intelligence notebooklm studio simulation interactive laptop computer ذكاء اصطناعي تكنولوجيا حاسوب محاكاة تفاعلية',
+    keywords: 'ai technology artificial intelligence notebooklm studio laptop computer ذكاء اصطناعي تكنولوجيا حاسوب',
     action: { type: 'section', view: 'ai-technology' },
   },
   {
@@ -99,7 +99,7 @@ export const PORTFOLIO_SECTIONS: StaticSectionEntry[] = [
       en: 'PDF resources, worksheets, revision guides & archive',
       ar: 'ملفات PDF وأوراق العمل وأدلة المراجعة والأرشيف',
     },
-    keywords: 'digital library resources pdf worksheets books documents archive esp english marwa shehata glossary sel مكتبة رقمية موارد كتب ملفات مرجع',
+    keywords: 'digital library resources pdf worksheets books documents archive مكتبة رقمية موارد كتب ملفات',
     action: { type: 'section', view: 'resources' },
   },
   {

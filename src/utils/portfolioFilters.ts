@@ -8,12 +8,12 @@ import { sanitizeExternalUrl } from './portfolioLogic';
 
 export type ShowcaseGroupId =
   | 'all'
-  | 'math-lessons'
-  | 'stem-diploma'
-  | 'research'
-  | 'presentations'
+  | 'math-learning'
+  | 'stem'
   | 'design'
-  | 'ai-tech';
+  | 'presentations'
+  | 'ai-tech'
+  | 'reports';
 
 export interface ShowcaseGroupDef {
   id: ShowcaseGroupId;
@@ -28,43 +28,36 @@ export const SHOWCASE_GROUPS: ShowcaseGroupDef[] = [
     categories: [],
   },
   {
-    id: 'math-lessons',
-    label: { en: 'Math Lessons', ar: 'دروس الرياضيات' },
-    categories: ['math-lessons', 'nearpod', 'canva-games'],
+    id: 'math-learning',
+    label: { en: 'Mathematics & Interactive', ar: 'الرياضيات والتعلم التفاعلي' },
+    categories: ['nearpod', 'canva-games'],
   },
   {
-    id: 'stem-diploma',
-    label: { en: 'STEM Diploma', ar: 'دبلوم STEM' },
-    categories: ['stem-diploma', 'canva-lessons', 'canvas-lms'],
-  },
-  {
-    id: 'research',
-    label: { en: 'Research & Reports', ar: 'الأبحاث والتقارير' },
-    categories: ['research', 'pdf-resources'],
-  },
-  {
-    id: 'presentations',
-    label: { en: 'Presentations & Posters', ar: 'العروض والملصقات' },
-    categories: ['presentations'],
+    id: 'stem',
+    label: { en: 'STEM Education', ar: 'تعليم STEM' },
+    categories: ['canva-lessons', 'canvas-lms'],
   },
   {
     id: 'design',
-    label: { en: 'Design & Branding', ar: 'التصميم والهوية' },
+    label: { en: 'Creative Design', ar: 'التصميم الإبداعي' },
     categories: ['canva-designs'],
   },
   {
+    id: 'presentations',
+    label: { en: 'Presentations', ar: 'العروض التقديمية' },
+    categories: ['presentations'],
+  },
+  {
     id: 'ai-tech',
-    label: { en: 'AI & Simulations', ar: 'الذكاء الاصطناعي والمحاكاة' },
-    categories: ['google-ai-studio', 'notebooklm'],
+    label: { en: 'AI & EdTech', ar: 'الذكاء الاصطناعي وتقنية التعليم' },
+    categories: ['notebooklm', 'google-ai-studio'],
+  },
+  {
+    id: 'reports',
+    label: { en: 'Projects & Reports', ar: 'المشاريع والتقارير' },
+    categories: ['pdf-resources'],
   },
 ];
-
-export function getPopulatedShowcaseGroups(projects: ProjectItem[]): ShowcaseGroupDef[] {
-  return SHOWCASE_GROUPS.filter((group) => {
-    if (group.id === 'all') return true;
-    return projects.some((item) => group.categories.includes(item.category));
-  });
-}
 
 export function filterProjectsByShowcaseGroup(
   projects: ProjectItem[],

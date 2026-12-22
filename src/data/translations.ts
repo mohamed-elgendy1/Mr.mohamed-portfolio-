@@ -222,7 +222,7 @@ export const translations: Record<Language, Translations> = {
     projects: {
       title: 'Educational Projects',
       subtitle:
-        'Curated real works across math lessons, STEM Diploma coursework, research reports, presentations, visual design, brand identity, and interactive simulations.',
+        'Structured shelves across nine platforms and resource types. Each entry is ready to be replaced with your own work, media, and links.',
       allCategories: 'All Categories',
       searchPlaceholder: 'Search projects or tools...',
       searchLabel: 'Search projects',
@@ -397,7 +397,7 @@ export const translations: Record<Language, Translations> = {
     projects: {
       title: 'المشاريع التعليمية',
       subtitle:
-        'أعمال حقيقية مفهرسة تشمل دروس الرياضيات، وأعمال دبلوم STEM، والأبحاث والتقارير، والعروض والملصقات، والتصميم والهوية البصرية، والمحاكاة التفاعلية.',
+        'أرفف منظّمة تضم تسع فئات ومنصات تعليمية. كل بطاقة مهيّأة لتستبدلها بأعمالك الحقيقية ووسائطك وروابطك.',
       allCategories: 'جميع الفئات',
       searchPlaceholder: 'ابحث في المشاريع أو الأدوات...',
       searchLabel: 'البحث في المشاريع',
