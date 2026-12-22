@@ -54,7 +54,7 @@ export interface ProjectExternalLink {
 
 export interface ProjectMediaEvidence {
   id: string;
-  type: 'image' | 'video';
+  type: 'image' | 'video' | 'pdf';
   caption: BilingualText;
   url: string; // Empty string means awaiting upload/link
   fit?: 'cover' | 'contain';
